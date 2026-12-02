@@ -182,3 +182,12 @@ footer img{height:38px;width:auto}
 .espera-msg{min-height:1.4em;font-size:16px}
 .espera-msg.ok{color:#8fe0a8}
 .espera-msg.error{color:#ffb4a8}
+
+/* Redes sociales en el pie: botones sobrios con borde dorado tenue */
+footer .redes{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+footer .redes-titulo{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#8f9bb3;margin-right:4px}
+footer .red{display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border:1px solid rgba(242,195,90,.45);border-radius:999px;color:#eef2f8;text-decoration:none;font-weight:600;font-size:14px;transition:background .15s,border-color .15s}
+footer .red:hover{background:rgba(242,195,90,.12);border-color:#f2c35a}
+footer .red:focus-visible{outline:2px solid #f2c35a;outline-offset:2px}
+footer .red svg{width:18px;height:18px}
+@media (max-width:520px){ footer .redes-titulo{flex-basis:100%} footer .red{padding:7px 12px;font-size:13.5px} }
