@@ -191,3 +191,48 @@ footer .red:hover{background:rgba(242,195,90,.12);border-color:#f2c35a}
 footer .red:focus-visible{outline:2px solid #f2c35a;outline-offset:2px}
 footer .red svg{width:18px;height:18px}
 @media (max-width:520px){ footer .redes-titulo{flex-basis:100%} footer .red{padding:7px 12px;font-size:13.5px} }
+
+/* ===== Temporada navideña 2026: cinta superior y sección de acceso anticipado =====
+   Idea: una invitación de gala para aviadores. Cielo nocturno azul marino, oro fino, un toque de
+   vino (rojo navideño sobrio) y la estrella polar —la que guía a los navegantes— con alas de piloto.
+   Sin adornos caricaturescos: formal, elegante y fácil de ver. */
+:root{--vino:#7a1427;--vino-2:#4a0c18;--marfil:#f7f1e3}
+/* Cinta superior (lo primero que se ve, también en celular) */
+.cinta{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;padding:10px 16px;text-align:center;
+  background:linear-gradient(90deg,var(--vino-2),var(--vino) 50%,var(--vino-2));color:var(--marfil);text-decoration:none;
+  font-size:15px;line-height:1.35;border-bottom:1px solid rgba(242,195,90,.55);box-shadow:inset 0 -1px 0 rgba(0,0,0,.25)}
+.cinta b{color:#fff}
+.cinta-estrella{width:18px;height:18px;fill:var(--gold);flex:none;filter:drop-shadow(0 0 6px rgba(242,195,90,.7))}
+.cinta-cta{font-family:var(--display);font-weight:700;color:var(--gold);letter-spacing:.02em;white-space:nowrap;border-bottom:1px solid currentColor}
+.cinta:hover .cinta-cta,.cinta:focus-visible .cinta-cta{color:#fff}
+.cinta:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.hero .wrap{padding-top:170px}
+@media (max-width:640px){.cinta{font-size:14px;gap:6px 10px}.hero .wrap{padding-top:150px}}
+
+/* Sección: cielo con estrellas, marco dorado tipo invitación */
+.anticipado{background:radial-gradient(90% 120% at 50% -10%,#203a72 0%,#0d1b3d 45%,#070f24 100%);padding-block:88px;isolation:isolate}
+.anticipado .cielo{position:absolute;inset:0;z-index:-1;opacity:.9;
+  background-image:
+    radial-gradient(1.5px 1.5px at 12% 22%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 28% 68%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 44% 14%,#ffe9b0 50%,transparent 51%),radial-gradient(1px 1px at 61% 42%,#fff 50%,transparent 51%),
+    radial-gradient(1.5px 1.5px at 77% 18%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 88% 61%,#ffe9b0 50%,transparent 51%),
+    radial-gradient(1px 1px at 6% 80%,#fff 50%,transparent 51%),radial-gradient(1.5px 1.5px at 93% 88%,#fff 50%,transparent 51%),
+    radial-gradient(1px 1px at 52% 90%,#fff 50%,transparent 51%),radial-gradient(1px 1px at 36% 36%,#ffe9b0 50%,transparent 51%);
+  animation:titilar 6s ease-in-out infinite alternate}
+@keyframes titilar{from{opacity:.55}to{opacity:1}}
+.anticipado::before{content:"";position:absolute;left:0;right:0;top:0;height:6px;z-index:1;
+  background:linear-gradient(90deg,var(--vino-2),var(--vino),var(--gold),var(--vino),var(--vino-2))}
+.invitacion{position:relative;border:1px solid rgba(242,195,90,.55);border-radius:22px;padding:clamp(24px,4vw,48px);
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));box-shadow:0 30px 80px rgba(0,0,0,.35),inset 0 0 0 6px rgba(7,15,36,.6),inset 0 0 0 7px rgba(242,195,90,.25)}
+.estrella-polar{width:132px;height:auto;display:block}
+.estrella-polar .ala{fill:none;stroke:var(--gold);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.estrella-polar .astro{fill:var(--gold);filter:drop-shadow(0 0 10px rgba(242,195,90,.85))}
+.sello{justify-self:start;font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--marfil);background:var(--vino);border:1px solid rgba(242,195,90,.6);border-radius:999px;padding:6px 14px}
+.anticipado h2{font-size:clamp(36px,5.6vw,60px);color:var(--marfil);letter-spacing:.005em}
+.anticipado h2::after{content:"";display:block;width:84px;height:2px;margin-top:14px;background:linear-gradient(90deg,var(--gold),transparent)}
+.anticipado-txt p{font-size:19px;color:#dde4f1;max-width:52ch}
+.cuenta li{border-color:rgba(242,195,90,.7);background:linear-gradient(180deg,rgba(242,195,90,.12),rgba(242,195,90,.03))}
+.cuenta b{font-size:40px}
+.espera{background:rgba(7,15,36,.55);border-color:rgba(242,195,90,.35)}
+@media (prefers-reduced-motion:reduce){.anticipado .cielo{animation:none}}
