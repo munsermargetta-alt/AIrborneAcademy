@@ -54,29 +54,42 @@ function tiempoDistancia({ distancia, gs, tiempoMin, consumoHora }) {
   return { distancia: d, gs: v, tiempoMin: t, combustible };
 }
 
-/* 3) ALTITUDES Y TAS (atmósfera estándar OACI)
+/* 3) ALTITUDES Y TAS (atmósfera estándar OACI, Doc 7488)
  * Altitud de presión exacta a partir del QNH (hPa):
  *   PA = altitud indicada + 145366.45 · (1 − (QNH/1013.25)^0.190284)
- * Altitud de densidad con la regla estándar (la del PHAK):
- *   ISA(°C) = 15 − 2·PA/1000;   DA ≈ PA + 120·(OAT − ISA)
- * TAS a partir de CAS (sin compresibilidad, bien para < 250 kt):
- *   TAS = CAS · √(ρ0/ρ),  con ρ/ρ0 = (P/P0)/(T/T0)
+ * Temperatura ISA: 15 °C − 1.98 °C por cada 1,000 ft (hasta la tropopausa, 36,089 ft; arriba −56.5 °C).
+ * Altitud de densidad EXACTA: la altitud ISA que tiene la misma densidad que el aire real:
+ *   σ = (P/P0) / (T/T0);   DA = 145442.16 · (1 − σ^0.234969)
+ *   (se muestra también la regla práctica del PHAK, DA ≈ PA + 120·(OAT − ISA), porque es la que se usa en examen)
+ * TAS a partir de CAS, CON compresibilidad (válida en todo el régimen subsónico, como el E6B/CX-3):
+ *   presión de impacto  qc/P0 = (1 + 0.2·(CAS/a0)²)^3.5 − 1
+ *   Mach               M = √( 5·[ (qc/P + 1)^(2/7) − 1 ] )
+ *   TAS                = M · a,   a = 38.967854·√T(K),   a0 = 661.4788 kt
  */
 const hpaAInhg = (h) => h * 0.0295299830714;
 const inhgAHpa = (i) => i / 0.0295299830714;
+const A0_KT = 661.4788;
+// Presión relativa P/P0 a una altitud de presión (pies), en la troposfera y en la estratosfera baja
+function presionRelativa(pa) {
+  return pa <= 36089.24 ? Math.pow(1 - 6.8755856e-6 * pa, 5.2558797) : 0.2233611 * Math.exp(-(pa - 36089.24) / 20805.8);
+}
+const isaC = (pa) => (pa <= 36089.24 ? 15 - 0.0019812 * pa : -56.5);
+// CAS → Mach y TAS con compresibilidad
+function casATas(cas, pa, oat) {
+  const qc = Math.pow(1 + 0.2 * (cas / A0_KT) ** 2, 3.5) - 1;                  // qc/P0
+  const mach = Math.sqrt(5 * (Math.pow(qc / presionRelativa(pa) + 1, 2 / 7) - 1));
+  return { mach, tas: mach * 38.967854 * Math.sqrt(oat + 273.15) };
+}
 
 function altitudes({ altIndicada, qnhHpa, oat, cas }) {
   const pa = altIndicada + 145366.45 * (1 - Math.pow(qnhHpa / 1013.25, 0.190284));
-  const isa = 15 - 2 * (pa / 1000);
-  const da = pa + 120 * (oat - isa);
-  let tas = null;
-  if (typeof cas === 'number' && cas > 0) {
-    const pRel = Math.pow(1 - 6.8755856e-6 * pa, 5.2558797);   // P/P0 a esa altitud de presión
-    const tRel = (oat + 273.15) / 288.15;                        // T/T0 real
-    const sigma = pRel / tRel;                                   // densidad relativa ρ/ρ0
-    tas = cas / Math.sqrt(sigma);
-  }
-  return { pa, isa, desvioIsa: oat - isa, da, tas };
+  const isa = isaC(pa);
+  const sigma = presionRelativa(pa) / ((oat + 273.15) / 288.15);               // densidad relativa ρ/ρ0
+  const da = 145442.16 * (1 - Math.pow(sigma, 0.234969));                       // exacta
+  const daRegla = pa + 120 * (oat - isa);                                       // regla práctica (PHAK)
+  let tas = null, mach = null;
+  if (typeof cas === 'number' && cas > 0) ({ tas, mach } = casATas(cas, pa, oat));
+  return { pa, isa, desvioIsa: oat - isa, da, daRegla, tas, mach };
 }
 
 /* 4) COMPONENTES DE VIENTO PARA UNA PISTA
@@ -376,7 +389,7 @@ function pesoBalance(perfil, { pesoVacio, brazoVacio, cargas = {}, combustibleGa
   return res;
 }
 
-const AIrCalc = { norm360, norm180, trianguloViento, tiempoDistancia, altitudes, componentesViento,
+const AIrCalc = { norm360, norm180, trianguloViento, tiempoDistancia, altitudes, casATas, presionRelativa, componentesViento,
   perfil, gradienteARegimen, regimenAGradiente, porcientoAFtNm, ftNmAPorciento, ftNmAGrados, conv, entradaEspera,
   radioViraje, arcoDME, nivelesCrucero, PERFILES_PYB, pesoBalance, dentroEnvolvente };
 

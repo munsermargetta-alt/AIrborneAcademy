@@ -29,7 +29,7 @@
     IC: ['cristales de hielo', 'ice crystals'], PL: ['hielo granulado', 'ice pellets'], GR: ['granizo', 'hail'],
     GS: ['granizo pequeño o nieve granulada', 'small hail or snow pellets'], UP: ['precipitación de tipo desconocido', 'unknown precipitation'],
     BR: ['neblina (visibilidad de 1 a 5 km)', 'mist'], FG: ['niebla (visibilidad menor a 1 km)', 'fog'], FU: ['humo', 'smoke'],
-    VA: ['ceniza volcánica', 'volcanic ash'], DU: ['polvo extendido', 'widespread dust'], SA: ['arena', 'sand'], HZ: ['bruma', 'haze'],
+    VA: ['ceniza volcánica', 'volcanic ash'], DU: ['polvo extendido', 'widespread dust'], SA: ['arena', 'sand'], HZ: ['bruma (calima)', 'haze'],
     PY: ['rocío de agua (spray)', 'spray'], PO: ['remolinos de polvo o arena', 'dust or sand whirls'], SQ: ['turbonada', 'squalls'],
     FC: ['nube embudo (tornado o tromba)', 'funnel cloud'], SS: ['tempestad de arena', 'sandstorm'], DS: ['tempestad de polvo', 'duststorm'],
   };
@@ -45,14 +45,16 @@
     FZ: [(f) => `${f} engelante (se congela al tocar)`, (f) => `freezing ${f}`, 'engelante', 'freezing'],
   };
   const INTENSIDAD = { '-': ['intensidad ligera', 'light'], '+': ['intensidad fuerte', 'heavy'], VC: ['en las cercanías (8 a 16 km)', 'in the vicinity'] };
+  // Cantidad de nubes: [cómo se dice en cabina y en la radio en México — término técnico (octavos), inglés].
+  // Primero va como lo decimos al leer el METAR ("medio nublado", "cerrado"); después el término técnico.
   const NUBES = {
-    FEW: ['Pocas nubes (1 a 2 octavos)', 'few'], SCT: ['Nubes dispersas (3 a 4 octavos)', 'scattered'],
-    BKN: ['Nubes fragmentadas (5 a 7 octavos)', 'broken'], OVC: ['Cielo cubierto (8 octavos)', 'overcast'],
+    FEW: ['Pocas o algunas nubes — escasas (1 a 2 octavos)', 'few'], SCT: ['Medio nublado — nubes dispersas (3 a 4 octavos)', 'scattered'],
+    BKN: ['Nublado — nubes fragmentadas (5 a 7 octavos)', 'broken'], OVC: ['Cerrado — cielo cubierto (8 octavos)', 'overcast'],
   };
   const SIN_NUBES = {
     NSC: ['Sin nubes significativas (ninguna debajo de 5,000 ft ni CB/TCU)', 'No significant cloud'],
     NCD: ['Sin nubes detectadas (estación automática)', 'No cloud detected'],
-    SKC: ['Cielo despejado', 'Sky clear'], CLR: ['Sin nubes debajo de 12,000 ft (estación automática de EUA)', 'Clear below one two thousand'],
+    SKC: ['Despejado — cielo sin nubes', 'Sky clear'], CLR: ['Sin nubes debajo de 12,000 ft (estación automática de EUA)', 'Clear below one two thousand'],
   };
   const PUNTOS = { N: ['norte', 'north'], NE: ['noreste', 'northeast'], E: ['este', 'east'], SE: ['sureste', 'southeast'], S: ['sur', 'south'], SW: ['suroeste', 'southwest'], W: ['oeste', 'west'], NW: ['noroeste', 'northwest'] };
   // Grupo 8/ (tipos de nube, código OMM 0513/0515/0509). Lo usan los METAR de México en RMK.

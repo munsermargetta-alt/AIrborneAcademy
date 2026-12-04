@@ -6,12 +6,14 @@
  *    si no hay señal, usa la copia guardada.
  *  - El formato AFAC (1.4 MB) y pdf-lib (0.5 MB) NO se descargan al instalar, para no gastar datos:
  *    se guardan la primera vez que alguien descarga un plan de vuelo, y desde ahí funcionan sin internet.
+ *  - La base de aeropuertos (aeropuertos.js, ~750 KB) tampoco se descarga al instalar: se guarda la primera vez
+ *    que alguien abre "Horarios y tiempo de vuelo".
  *  - Las consultas de METAR/TAF en vivo (?ids=) nunca se guardan: siempre van a internet.
  *  - Para publicar una versión nueva, cambia VERSION y los teléfonos se actualizan solos.
  */
-const VERSION = 'airborne-herramientas-v10';
+const VERSION = 'airborne-app-v23';
 const ARCHIVOS = [
-  './', './index.html', './app.css', './app.js', './calc.js', './fpl.js', './guias.js', './afac_pdf.js', './rutas_seneam.js', './meteo.js', './manifest.webmanifest',
+  './', './index.html', './app.css', './app.js', './calc.js', './fpl.js', './guias.js', './afac_pdf.js', './rutas_seneam.js', './pesobalance.js', './bitacora.js', './ingles.js', './config.js', './perfil.js', './cuenta.js', './contenido.js', './hojacarga.js', './meteo.js', './progreso.js', './banco_preguntas.js', './examen.js', './atc.js', './cabina.js', './notam.js', './ruta.js', './horarios.js', './mecanicos.js', './apuntes.js', './esperas.html', './manifest.webmanifest',
   './icono-180.png', './icono-192.png', './icono-512.png', './icono-maskable-512.png',
   '../img/logo.png', '../img/favicon-32.png',
 ];
@@ -27,6 +29,8 @@ self.addEventListener('activate', (e) => {
 
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
+  // La cuenta y los pagos (Supabase y el servidor de pagos) NUNCA se guardan: un estado viejo sería engañoso
+  if (/supabase\.co$|netlify\.app$|hcaptcha\.com$/.test(new URL(e.request.url).hostname)) return;   // ni el CAPTCHA
   // Los METAR/TAF en vivo NO se guardan: un reporte viejo servido sin internet sería engañoso
   if (new URL(e.request.url).searchParams.has('ids')) return;
   e.respondWith(

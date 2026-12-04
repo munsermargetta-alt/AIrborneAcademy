@@ -144,9 +144,219 @@ table.codigos tr.malo td{background:rgba(220,38,38,.08)}
 table.codigos tr.malo td:first-child code{color:var(--bad);font-weight:700}
 table.codigos tr.gris td{color:var(--muted)}
 table.codigos i[lang=en]{color:var(--muted);font-size:14px}
-/* web: tarjeta de la app y rescate de bitácora */
-.applista{margin:10px 0 14px;padding-left:20px;color:#c9d3e6;font-size:15px;display:grid;gap:4px}
-.applista b{color:#fff}
-.procab .boton.oro{text-decoration:none}
-.aviso-card{border-color:var(--gold);margin-top:16px}
-.aviso-card h2{font-size:18px;margin-bottom:6px}
+
+/* hoja de carga */
+.fila2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px}
+fieldset.campo{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 10px}
+fieldset.campo legend{font-weight:600;font-size:14px;padding:0 6px}
+label.mini{display:grid;gap:4px;font-size:13px;color:var(--muted);flex:1}
+label.mini input{width:100%}
+pre.hoja{font-size:12px;line-height:1.45;overflow-x:auto;white-space:pre}
+
+/* cuenta y suscripción */
+label.plan{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:6px 0;cursor:pointer}
+label.plan input{margin-top:4px}
+label.consent{display:flex;gap:10px;align-items:flex-start;font-size:15px;margin:12px 0}
+label.consent input{margin-top:4px;flex:none}
+.ofertas{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin:14px 0}
+.oferta{border:1px solid var(--gold);border-radius:14px;padding:14px}
+.oferta h3{margin:0 0 6px}
+.boton.peligro{background:#b91c1c;color:#fff;border-color:#b91c1c}
+button.enlace{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;padding:0;font:inherit}
+.despedida h2{color:var(--gold-d,#c99a2e)}
+label.plan input[type=radio],label.consent input[type=checkbox]{width:20px;height:20px;min-height:0;padding:0;flex:none;accent-color:var(--gold-d,#c99a2e)}
+label.plan span{flex:1;text-align:left}
+
+/* ===== Estudio: racha, simulador de examen, frecuencia ATC, cabina, NOTAM y Mi ruta ===== */
+textarea{width:100%;font:600 15px/1.5 ui-monospace,Consolas,monospace;color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:10px;padding:10px 12px;resize:vertical;margin-top:6px}
+textarea:focus{outline:none;border-color:var(--gold)}
+p.msg{background:var(--navy);color:#e8edf6;border-radius:10px;padding:12px;font:600 15px/1.5 ui-monospace,Consolas,monospace;white-space:pre-wrap}
+
+/* Tarjeta de racha en el inicio */
+.racha{display:flex;align-items:center;gap:14px;margin-top:16px;padding:14px 16px;border-radius:16px;text-decoration:none;color:#e8edf6;
+  background:linear-gradient(120deg,var(--navy) 0%,#1b2f63 100%);border:1px solid rgba(242,195,90,.35);max-width:560px}
+.racha:hover{border-color:var(--gold)}
+.flama{flex:none;width:44px;height:44px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.08);color:#8a96b2}
+.flama svg{width:26px;height:26px}
+.flama.viva{color:var(--gold);background:rgba(242,195,90,.16)}
+.racha-txt{flex:1;line-height:1.25}
+.racha-txt b{font:700 20px var(--display);color:#fff}
+.racha-txt small{display:block;color:#c9d3e6;font-size:14px;margin-top:2px}
+.anillo{--p:0;flex:none;width:58px;height:58px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--gold) calc(var(--p)*1%),rgba(255,255,255,.12) 0)}
+.anillo span{width:46px;height:46px;border-radius:50%;background:var(--navy);display:grid;place-items:center;font:700 13px var(--body);color:#fff}
+.mapa{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;max-width:320px}
+.mapa span{aspect-ratio:1;border-radius:6px;background:var(--line)}
+.mapa .n1{background:#f6e1ad}.mapa .n2{background:#efc865}.mapa .n3{background:#c9961f}.mapa .n4{background:#8a6209}
+
+/* Simulador: modos, preguntas, barras y resultados (también lo usan ATC, cabina y ruta) */
+.examen .card{margin-top:14px}
+.modos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:14px}
+.modo{text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:14px;cursor:pointer;font:inherit}
+.modo b{display:block;font:700 17px var(--display)}
+.modo span{display:block;color:var(--muted);font-size:14px;margin-top:4px;line-height:1.35}
+.modo:hover:not([disabled]){border-color:var(--gold)}
+.modo.urgente{border-color:var(--gold);background:linear-gradient(180deg,rgba(242,195,90,.18),rgba(242,195,90,.05))}
+.modo[disabled]{opacity:.55;cursor:default}
+.excab{display:flex;justify-content:space-between;gap:10px;font-size:14px;color:var(--muted);font-weight:600;margin-top:4px}
+.reloj{font:700 18px var(--display);color:var(--ink);font-variant-numeric:tabular-nums}
+.reloj.poco{color:var(--bad)}
+.progreso-barra{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:8px 0 4px}
+.progreso-barra.grande{height:10px}
+.progreso-barra i{display:block;height:100%;background:var(--gold);border-radius:99px;transition:width .3s}
+.pregunta h2{font-size:20px;line-height:1.35;margin:4px 0 14px}
+.matq{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--gold-d)}
+.opciones{display:grid;gap:8px}
+.opcion{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);
+  border-radius:12px;padding:12px 14px;font:500 17px/1.4 var(--body);cursor:pointer}
+.opcion:hover:not([disabled]){border-color:var(--gold)}
+.opcion .letra{flex:none;width:28px;height:28px;border-radius:8px;display:grid;place-items:center;background:var(--bg);font-weight:700}
+.opcion.elegida{border-color:var(--navy-2);background:rgba(19,35,74,.07)}
+.opcion.elegida .letra{background:var(--navy);color:#fff}
+.opcion.correcta{border-color:var(--ok);background:#e6f4ec;color:#14532d}
+.opcion.correcta .letra{background:var(--ok);color:#fff}
+.opcion.incorrecta{border-color:var(--bad);background:#fde8e7;color:#7f1d1d}
+.opcion.incorrecta .letra{background:var(--bad);color:#fff}
+.opcion[disabled]{cursor:default}
+.exnav{margin-top:14px}
+.barras{display:grid;gap:10px}
+.barra{display:grid;grid-template-columns:minmax(120px,1.4fr) 2fr 52px;gap:10px;align-items:center;font-size:15px}
+.barra .bt,.requisitos .bt{height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.barra .bt i,.requisitos .bt i{display:block;height:100%;background:var(--ok);border-radius:99px}
+.barra.debil .bt i{background:var(--warn)}
+.barra .bp{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.resultado{display:flex;gap:18px;align-items:center}
+.calif{flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;background:var(--navy);color:var(--gold)}
+.calif span{font:800 32px var(--display)}
+.calif small{font-size:16px}
+.resultado.aprobado{border-color:var(--ok)}
+.resultado.reprobado{border-color:var(--warn)}
+.resultado h2{font-size:22px}
+.resultado p{margin:4px 0 0;color:var(--muted)}
+.ctx{font-size:17px;font-weight:600;margin:0 0 10px}
+.escenario{text-align:left;font:inherit;color:inherit;cursor:pointer}
+.checklist .desafio{font:700 22px var(--display);margin:4px 0}
+.checklist .respuesta{font-size:19px;color:var(--ok);font-weight:700;margin:0 0 12px}
+.resnotam{font:700 18px var(--display);margin:2px 0 8px}
+.vencimientos{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin-top:8px}
+.venc{border-radius:12px;padding:12px 14px;background:var(--bg);border-left:5px solid var(--line)}
+.venc span{display:block;font-size:14px;color:var(--muted)}
+.venc b{display:block;font:700 18px var(--display);margin:2px 0}
+.venc small{font-weight:700}
+.venc.ok{border-left-color:var(--ok)}.venc.ok small{color:var(--ok)}
+.venc.pronto{border-left-color:var(--gold-d)}.venc.pronto small{color:var(--gold-d)}
+.venc.urgente,.venc.vencido{border-left-color:var(--bad)}.venc.urgente small,.venc.vencido small{color:var(--bad)}
+.requisitos{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}
+.requisitos li{display:flex;gap:12px;align-items:flex-start;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.requisitos li p{margin:0;font-weight:600}
+.requisitos li small{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.requisitos li .bt{margin-top:6px;max-width:320px}
+.requisitos .marca{flex:none;width:24px;height:24px;border-radius:7px;border:2px solid var(--line);display:grid;place-items:center;font-weight:800;color:#fff}
+.requisitos li.listo .marca{background:var(--ok);border-color:var(--ok)}
+.requisitos .marca-man input{width:22px;height:22px;min-height:0;padding:0;accent-color:var(--ok)}
+.requisitos li.listo p{color:var(--ok)}
+@media (prefers-color-scheme:dark){
+  .opcion.correcta{background:#0f2a1c;color:#bbf7d0}.opcion.incorrecta{background:#2c1212;color:#fecaca}
+  .opcion.elegida{background:rgba(159,180,230,.12)}
+}
+.examen .card>h2:first-child,.examen .card>h2:first-of-type{margin-top:0}
+.examen .card h2{margin:18px 0 8px}
+input[type=date]{width:100%;min-width:0}
+.dos>.campo{min-width:0}
+button.chip{font:600 14px var(--body);cursor:pointer}
+
+/* Horarios y tiempo de vuelo */
+.hz-aer{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:0 14px}
+.hz-aer input{width:100%}
+.hz-sug{display:grid;gap:4px;margin-top:4px}
+.hz-sug:empty{display:none}
+.hz-sug button{text-align:left;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 10px;font:14px var(--body);cursor:pointer;min-height:40px}
+.hz-sug button:hover,.hz-sug button:focus-visible{border-color:var(--navy)}
+.hz-info{font-size:14px;color:var(--muted);line-height:1.4}
+.hz-info b{color:var(--ink)}
+.hz-mal{color:var(--bad)}
+.hz-tabla{width:100%;border-collapse:collapse;margin-top:6px;font-variant-numeric:tabular-nums}
+.hz-tabla + .hz-tabla{margin-top:14px}
+.hz-tabla thead th{text-align:left;font:700 15px var(--display);padding:6px 0;border-bottom:2px solid var(--line)}
+.hz-tabla tbody th{text-align:left;font-weight:600;color:var(--muted);padding:8px 8px 8px 0;white-space:nowrap;width:1%}
+.hz-tabla td{padding:8px 0;border-bottom:1px solid var(--line)}
+.hz-tabla td b{font:700 22px var(--display)}
+.hz-tabla td small{color:var(--muted);font-size:14px}
+.hz-tabla .hz-off{text-align:right;color:var(--muted);font-size:14px;white-space:nowrap;padding-left:8px}
+.hz-tabla.llegada thead th{border-bottom-color:var(--gold)}
+.hz-salto{display:inline-block;margin-left:4px;padding:1px 6px;border-radius:6px;background:var(--gold);color:var(--navy);font-size:12px;font-weight:700;vertical-align:2px}
+.hz-sub{margin:26px 0 10px;font-size:20px}
+.regla{margin-top:14px;border:1px solid var(--line);border-radius:12px;padding:10px 14px;background:var(--bg)}
+.regla summary{font-weight:700;cursor:pointer;min-height:32px;display:flex;align-items:center}
+.regla p,.regla li{font-size:15px;line-height:1.45}
+.hz-sol{margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--bg);border:1px solid var(--line)}
+.hz-sol.noche{background:#0f1d38;color:#e8eefb;border-color:#0f1d38}
+.hz-sol.noche small{color:#b8c4dc}
+.hz-sol-t{font-size:14px;margin-bottom:6px}
+.hz-sol-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font:700 17px var(--display);font-variant-numeric:tabular-nums}
+.hz-sol-f small{display:block;font:400 12px var(--body);color:var(--muted);line-height:1.2;margin-bottom:2px}
+@media(max-width:420px){.hz-sol-f{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== Mantenimiento aeronáutico (mecanicos.js) ===== */
+.mec .lista{margin:8px 0 0;padding-left:20px}
+.mec .lista li{margin:6px 0;line-height:1.45}
+.mec .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.mec .regla p{margin:8px 0}
+.mec .regla .hz-tabla td{font-size:15px;line-height:1.4}
+.mec .card h2{margin-top:0}
+
+/* ===== Apuntes de teoría (apuntes.js) ===== */
+.ap .lista{margin:8px 0 0;padding-left:20px}
+.ap .lista li{margin:6px 0;line-height:1.45}
+.ap-miga{font-size:14px;color:var(--muted);margin:0 0 4px}
+.ap-miga a{color:inherit}
+.ap-cuerpo p,.ap-cuerpo li{line-height:1.6}
+.ap-cuerpo h3{margin-top:22px}
+.ap-formula{font:600 17px ui-monospace,Consolas,monospace;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:0 10px 10px 0;padding:10px 14px;overflow-x:auto}
+.ap-fig{margin:14px 0;color:var(--ink)}
+.ap-fig svg{width:100%;max-width:440px;height:auto;display:block}
+.ap-fig figcaption{font-size:14px;color:var(--muted);margin-top:4px}
+.ap-clave{margin-top:22px;border-left:4px solid var(--gold)}
+.ap-clave .boton{margin:6px 6px 0 0}
+.boton.sec{background:transparent;color:var(--navy);border:1.5px solid var(--navy)}
+.ap-indice{margin:6px 0 12px;padding-left:22px}
+.ap-indice li{margin:6px 0}
+.ap-nav{display:flex;justify-content:space-between;gap:10px;margin:22px 0 6px;flex-wrap:wrap}
+.ap-nav .boton{max-width:48%}
+@media (max-width:520px){.ap-nav .boton{max-width:100%;flex:1}}
+.ap .hz-tabla td b{font:inherit;font-weight:700}
+.ap .hz-tabla td{line-height:1.45}
+.ap-fig-grande svg{max-width:520px}
+.ap-alfa{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px;margin:12px 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.ap-alfa span{font-size:15px;line-height:1.35;white-space:nowrap}
+.ap-alfa b{display:inline-block;width:1.4em}
+.ap-alfa i{font-style:normal;font-size:13px;color:var(--muted)}
+.ap .ap-frases tbody th{white-space:normal;width:42%;color:var(--ink);font-weight:700}
+.ap .ap-frases tbody th i{font-style:normal;font-weight:500;color:var(--muted);font-size:14px}
+.ap-programa{display:inline-block;margin:0 0 6px;padding:2px 10px;border-radius:999px;background:var(--gold);color:var(--navy);font-size:13px;font-weight:700}
+
+/* Botón "Ponte a prueba": verde olivo sobrio con texto crema.
+   El verde se asocia con "adelante" y con progreso; al ser apagado no compite con el contenido.
+   La sombra inferior y el ícono de palomita lo hacen leer claramente como botón. */
+.boton.practica{display:inline-flex;align-items:center;gap:8px;background:#55692f;color:#fbf5e2;border-radius:12px;padding:11px 16px;
+  box-shadow:0 2px 0 #3c4b20, 0 4px 12px rgba(85,105,47,.22);transition:background .15s, transform .15s, box-shadow .15s}
+.boton.practica:hover{background:#61783a}
+.boton.practica:active{transform:translateY(1px);box-shadow:0 1px 0 #3c4b20, 0 2px 6px rgba(85,105,47,.2)}
+.boton.practica:focus-visible{outline:3px solid #c9d8a6;outline-offset:2px}
+.boton.practica .ap-ico{width:18px;height:18px;flex:none}
+@media (prefers-color-scheme:dark){ .boton.practica{background:#6a8240;color:#fdf8e8;box-shadow:0 2px 0 #3f4e22, 0 4px 14px rgba(0,0,0,.35)} .boton.practica:hover{background:#76904a} }
+.pie-redes{display:inline-block;margin-top:6px}
+/* Apuntes de C.T.A.: muestra de color de las señales luminosas de la torre (fija = círculo lleno; de destellos = con anillo) */
+.ap-luz{display:inline-block;width:.75em;height:.75em;border-radius:50%;margin-right:.45em;vertical-align:-.05em}
+.ap-luz.verde{background:#2e9d4f}.ap-luz.roja{background:#d64545}.ap-luz.blanca{background:#fff;border:1px solid var(--line)}
+.ap-luz.dest{box-shadow:0 0 0 2px var(--card),0 0 0 3.5px currentColor}
+
+/* Contenido protegido (versión web): marca de agua tenue y pie con el correo del alumno */
+.ap .ap-protegido{background-repeat:repeat;border-radius:10px}
+.ap .ap-marca{margin-top:18px;font-size:12px;color:var(--muted,#888);border-top:1px solid var(--line);padding-top:8px}
+.ap .ap-aviso h2{margin-top:0}
+/* Mi cuenta · Tus dispositivos */
+ul.dispositivos{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
+ul.dispositivos li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+ul.dispositivos .acciones{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.etiqueta{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(242,195,90,.18);border:1px solid rgba(242,195,90,.5);vertical-align:middle}

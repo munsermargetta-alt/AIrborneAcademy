@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AIrborne Academy · Herramientas</title>
-<meta name="description" content="Herramientas gratis de aviación de AIrborne Academy: METAR y TAF en vivo decodificados en español e inglés, plan de vuelo OACI con el formato oficial de la AFAC y conversiones.">
+<meta name="description" content="Herramientas de aviación de AIrborne Academy. Gratis: METAR y TAF en vivo decodificados, plan de vuelo OACI con formato AFAC y conversiones. Pro: simulador de examen por licencia, frecuencia ATC en inglés, checklists y briefings, NOTAM, requisitos y vencimientos de tu licencia, triángulo de viento, tiempo y combustible, altitudes y TAS, viento cruzado, ascenso y descenso, gradientes, conversiones, esperas, arcos DME, guía PBN y plan de vuelo OACI. Funciona sin internet.">
 <meta name="theme-color" content="#0b1630">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="../img/favicon-32.png" sizes="32x32">
@@ -25,15 +25,42 @@
 <footer class="pie">
   Herramienta de estudio. No sustituye al POH/AFM, a la planeación oficial ni a tu instructor.
   · <a href="../index.html">airborneacademy.app</a>
+  <br><span class="pie-redes">Síguenos: <a href="https://www.youtube.com/@AIrborne_Academy" target="_blank" rel="noopener">YouTube</a> · <a href="https://www.tiktok.com/@airborne.academy" target="_blank" rel="noopener">TikTok</a> · <a href="https://www.instagram.com/airborneacademy.app/" target="_blank" rel="noopener">Instagram</a></span>
 </footer>
 
 <!-- El motor de cálculo (solo matemáticas, con pruebas en pruebas_calc.js) -->
+<!-- Configuración pública y cuenta/suscripción (antes que app.js: captura el enlace de inicio de sesión) -->
+<script src="config.js"></script>
+<script src="perfil.js"></script>
+<script src="cuenta.js"></script>
+<script src="contenido.js"></script>
 <script src="calc.js"></script>
 <!-- El plan de vuelo OACI (lógica, con pruebas en pruebas_fpl.js) y las guías de estudio -->
 <script src="fpl.js"></script>
 <script src="afac_pdf.js"></script>
 <script src="rutas_seneam.js"></script>
 <script src="guias.js"></script>
+<script src="pesobalance.js"></script>
+<script src="bitacora.js"></script>
+<script src="ingles.js"></script>
+<!-- Estudio: racha, simulador de examen (banco de preguntas aparte), frecuencia ATC, cabina, NOTAM y Mi ruta.
+     Cada uno tiene su archivo de pruebas (pruebas_*.js). progreso.js va primero: los demás le avisan. -->
+<script src="progreso.js"></script>
+<script src="banco_preguntas.js"></script>
+<script src="examen.js"></script>
+<script src="atc.js"></script>
+<script src="cabina.js"></script>
+<script src="notam.js"></script>
+<script src="ruta.js"></script>
+<!-- Horarios UTC ⇄ local por aeropuerto y tiempo de vuelo (pruebas en pruebas_horarios.js).
+     La base de aeropuertos (aeropuertos.js, ~750 KB) se carga sola al abrir la herramienta. -->
+<script src="horarios.js"></script>
+<!-- Mantenimiento aeronáutico: torque, medidas SAE y AN, capítulos ATA, herramientas y licencia TMA (pruebas en pruebas_mecanicos.js). -->
+<script src="mecanicos.js"></script>
+<!-- Apuntes de teoría por materia y tema (pruebas en pruebas_apuntes.js). -->
+<script src="apuntes.js"></script>
+<!-- Hoja de carga de jet (lógica con pruebas en pruebas_carga.js) -->
+<script src="hojacarga.js"></script>
 <!-- METAR y TAF (lógica con pruebas en pruebas_meteo.js) -->
 <script src="meteo.js"></script>
 <!-- Las pantallas -->

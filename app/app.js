@@ -30,13 +30,45 @@
     espera: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="7" width="18" height="10" rx="5"/><circle cx="16" cy="12" r="1.5" fill="currentColor"/></svg>',
     arco: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="18" r="1.8" fill="currentColor"/><path d="M6 6a12 12 0 0 1 12 12"/><path d="M6 18L6 4M6 18L20 18"/></svg>',
     pbn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="5" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="15" r="2"/><path d="M6.5 16.5L10.7 7.7M13.8 7.2l4 6"/></svg>',
+    carga: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 13l8-1 6-7h2l-3 7 5 0 2-2h1l-1 4 1 4h-1l-2-2-5 0 3 7h-2l-6-7-8-1z"/></svg>',
     pyb: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 4v16M5 20h14M4 9h16"/><path d="M4 9l-2 5h4zM20 9l-2 5h4z"/></svg>',
     bitacora: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11M9 8h6"/></svg>',
     ingles: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
     meteo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11.2 3.5 3.5 0 0 0 7 18z"/><path d="M9 21l1-2M13 21l1-2"/></svg>',
+    examen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 11l2 2 4-4M8.5 17h7"/></svg>',
+    atc: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8M9 21h6"/><path d="M8 13h8l-1-5H9z"/><path d="M5 6a9 9 0 0 1 14 0M7.5 8.5a5.5 5.5 0 0 1 9 0"/></svg>',
+    cabina: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M3.5 6l1.5 1.5L7.5 5M3.5 12l1.5 1.5L7.5 11M3.5 18l1.5 1.5L7.5 17"/></svg>',
+    notam: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>',
+    ruta: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2"/><path d="M8 18h6a3 3 0 0 0 0-6H10a3 3 0 0 1 0-6h7"/><path d="M17 3v6M17 3h4l-1.5 1.5L21 6h-4"/></svg>',
     buscar: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>',
+    // Sección de mantenimiento
+    mel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M15.5 15.5l1.5 1.5 3-3"/></svg>',
+    torque: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="7.5" r="4"/><path d="M10.4 10.4L20 20"/><path d="M7.5 5.5v4"/><path d="M14.5 3.5a7 7 0 0 1 3 3"/><path d="M17.5 3.5v3h-3"/></svg>',
+    medidas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="8" width="20" height="8" rx="1.5"/><path d="M6 8v3M10 8v4M14 8v3M18 8v4"/></svg>',
+    ata: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>',
+    herramientas: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a4 4 0 0 0 5 5L21 13l-8 8-3-3 8-8-1.3-1.3a4 4 0 0 0-5-5z"/><path d="M3 21l5-5"/></svg>',
+    tma: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="11" r="2.5"/><path d="M5.5 16.5c.8-1.6 2-2.4 3.5-2.4s2.7.8 3.5 2.4M15 10h3M15 13h3"/></svg>',
+    apuntes: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C10 5 7 4.5 3 5v13c4-.5 7 0 9 1.5 2-1.5 5-2 9-1.5V5c-4-.5-7 0-9 1.5z"/><path d="M12 6.5v13"/></svg>',
+    horarios: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/><path d="M16.5 16.5l2 2"/></svg>',
     plan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg>',
   };
+
+  /* Regla de 1 en 60 (cálculo mental), con los datos del triángulo de viento para comparar con el valor exacto.
+   * Por qué funciona: 1 radián = 57.3°, que se redondea a 60. A 60 NM, 1° de desvío ≈ 1 NM de separación lateral.
+   * El redondeo da ángulos ~4 % más grandes (conservador). Buena hasta ~20°. */
+  function reglaUnoEnSesenta(d, r) {
+    const cruzado = d.velViento * Math.sin((d.dirViento - d.tc) * Math.PI / 180);   // componente cruzado respecto al curso
+    const aprox = Math.abs(cruzado) * 60 / d.tas;
+    return `<details class="regla"><summary>Regla de 1 en 60: cálculo mental</summary>
+      <p><b>Por qué funciona.</b> Una vuelta completa mide 2π radios, así que 1 radián son 57.3°. Ese 57.3 se redondea a 60 para hacer las cuentas de cabeza: <b>a 60 NM, 1° de desvío equivale a más o menos 1 NM</b> de separación lateral. El redondeo da ángulos un poco más grandes (alrededor de 4 %), lo que te deja del lado conservador.</p>
+      <p><b>Deriva máxima</b> ≈ viento cruzado × 60 ÷ TAS. Con tus datos: cruzado ${f0(Math.abs(cruzado))} kt × 60 ÷ ${f0(d.tas)} kt ≈ <b>${f1(aprox)}°</b>; el valor exacto de arriba es ${f1(Math.abs(r.wca))}°.</p>
+      <p><b>Para regresar al curso:</b></p>
+      <ol><li><b>Error de derrota (TE)</b> = NM desviado ÷ NM recorridas × 60. Corrigiendo solo esto, vuelas paralelo a tu curso.</li>
+      <li><b>Ángulo de cierre (CA)</b> = NM desviado ÷ NM que faltan × 60. Es lo extra para llegar al curso justo en el destino.</li>
+      <li><b>Corrección total</b> = TE + CA.</li></ol>
+      <p>Ejemplo: llevas 30 NM, vas 3 NM fuera y te faltan 60 NM. TE = 3/30 × 60 = 6°; CA = 3/60 × 60 = 3°. Giras <b>9°</b> hacia el curso y llegas al destino.</p>
+      <p class="nota">Es exacta para ángulos chicos y se mantiene buena hasta unos 20° (error de ~3 %). Para ángulos mayores usa el triángulo de viento, que la app calcula con la fórmula exacta.</p></details>`;
+  }
 
   /* ---------- 1. LAS HERRAMIENTAS ---------- */
   const HERRAMIENTAS = [
@@ -57,7 +89,8 @@
         return `<div class="big">${dato('Corrección', f1(Math.abs(r.wca)) + '°', r.wca >= 0 ? 'der.' : 'izq.')}${dato('Rumbo magnético', rumbo(r.mh))}${dato('Rumbo verdadero', rumbo(r.th))}${dato('GS', f0(r.gs), 'kt')}</div>
           <p class="explica">Apunta la nariz <b>${f1(Math.abs(r.wca))}° ${lado}</b> de tu curso: vuela rumbo magnético <b>${rumbo(r.mh)}</b>. Avanzarás a <b>${f0(r.gs)} kt</b> sobre el terreno${r.gs < d.tas ? ' (el viento te frena)' : ' (el viento te ayuda)'}.</p>
           ${dibujoViento(d, r)}
-          <p class="formula">Fórmulas: <code>WCA = asin(V·sen(Dv−TC)/TAS)</code>, <code>GS = TAS·cos(WCA) − V·cos(Dv−TC)</code>. Rumbo magnético = verdadero − variación Este.</p>`;
+          <p class="formula">Fórmulas: <code>WCA = asin(V·sen(Dv−TC)/TAS)</code>, <code>GS = TAS·cos(WCA) − V·cos(Dv−TC)</code>. Rumbo magnético = verdadero − variación Este.</p>
+          ${reglaUnoEnSesenta(d, r)}`;
       },
     },
     {
@@ -89,10 +122,11 @@
       calcular(d) {
         const r = C.altitudes(d);
         const alta = r.da - d.altIndicada;
-        return `<div class="big">${dato('Altitud de presión', f0(r.pa), 'ft')}${dato('Altitud de densidad', f0(r.da), 'ft')}${dato('ISA a esa altitud', f1(r.isa), '°C')}${r.tas != null ? dato('TAS', f0(r.tas), 'kt') : ''}</div>
+        return `<div class="big">${dato('Altitud de presión', f0(r.pa), 'ft')}${dato('Altitud de densidad', f0(r.da), 'ft')}${dato('ISA a esa altitud', f1(r.isa), '°C')}${r.tas != null ? dato('TAS', f0(r.tas), 'kt') : ''}${r.mach != null && r.mach >= 0.3 ? dato('Mach', (Math.round(r.mach * 1000) / 1000).toFixed(3)) : ''}</div>
           <p class="explica">Hace ${f1(Math.abs(r.desvioIsa))} °C ${r.desvioIsa >= 0 ? 'más' : 'menos'} calor que en la atmósfera estándar. El avión rinde como si estuviera a <b>${f0(r.da)} ft</b>${alta > 1000 ? ` — ${f0(alta)} ft más alto de lo que marca el altímetro: despegue más largo y ascenso más lento.` : '.'}</p>
           ${alta > 2000 ? '<div class="aviso">Altitud de densidad alta: revisa las tablas de despegue y ascenso del POH con este valor.</div>' : ''}
-          <p class="formula">PA exacta por atmósfera estándar OACI. DA ≈ PA + 120·(OAT − ISA) (regla del PHAK). TAS = CAS ÷ √(densidad relativa), sin compresibilidad (válida debajo de ~250 kt).</p>`;
+          <p class="nota">Con la regla práctica del PHAK (la de examen) sale ${f0(r.daRegla)} ft; la app muestra arriba el valor exacto por densidad.</p>
+          <p class="formula">PA exacta por atmósfera estándar OACI. ISA = 15 °C − 1.98 °C por 1,000 ft. DA exacta: altitud ISA con la misma densidad, σ = (P/P0)/(T/T0), DA = 145,442·(1 − σ^0.235). Regla del PHAK: DA ≈ PA + 120·(OAT − ISA). TAS con compresibilidad (como el E6B/CX-3): Mach desde la presión de impacto y TAS = M × 38.968 × √T(K).</p>`;
       },
     },
     {
@@ -333,8 +367,11 @@
       { id: 'meteo', claves: 'metar taf clima tiempo meteorologia pronostico aeropuerto viento visibilidad nubes' },
       { id: 'plan', claves: 'plan de vuelo fpl afac formato casilla niveles crucero rutas seneam pia' },
       { id: 'conv', claves: 'convertir unidades nudos km pies metros galones litros libras kilos hpa inhg' },
+      // NOTAM gratis para todos: compromiso con la FAA al solicitar el acceso a su API (dic 2026)
+      { id: 'notam', claves: 'notam aviso código q pista cerrada radioayuda fuera de servicio briefing' },
     ] },
     { plan: 'pro', titulo: 'Planeación y performance', sub: 'Antes de despegar: navegación, combustible y peso.', items: [
+      { id: 'horarios', claves: 'utc zulu hora local huso horario zona horaria llegada eta salida etd tiempo de vuelo mach nudos briefing aeropuerto origen destino' },
       { id: 'viento', claves: 'deriva rumbo gs corrección wca' },
       { id: 'tiempo', claves: 'combustible distancia ete consumo' },
       { id: 'altitud', claves: 'densidad presion tas isa toluca' },
@@ -348,16 +385,34 @@
       { id: 'espera', href: 'esperas.html', titulo: 'Esperas y acrónimos', resumen: 'Entrada directa, gota o paralela, práctica y acrónimos de cabina.', claves: 'holding espera patrón entrada gota paralela acrónimos' },
       { id: 'pbn', claves: 'rnav rnp vnav gnss lnav' },
     ] },
-    { plan: 'pro', titulo: 'Licencia y carrera', sub: 'Tu inglés, tus horas y tus derechos como alumno.', items: [
+    { plan: 'pro', titulo: 'Estudia para tu examen', sub: 'Practica como en el examen y repasa justo lo que se te olvida.', items: [
+      { id: 'apuntes', claves: 'apuntes teoria temario estudiar aerodinamica sustentacion perdida desplome factor de carga estabilidad viraje planeo mach compresibilidad flaps aeronaves motores operaciones cta' },
+      { id: 'examen', claves: 'examen simulador preguntas afac teórico materias meteorología navegación reglamentación repaso practicar' },
       { id: 'ingles', claves: 'rtari ingles nivel 6 pronunciación colación fraseología icao english' },
+      { id: 'atc', claves: 'frecuencia atc radio controlador torre colación readback fraseología mayday rtari' },
+      { id: 'cabina', claves: 'checklist lista de verificación briefing callouts emergencia memoria cabina' },
+    ] },
+    { plan: 'pro', titulo: 'Despacho y operaciones', sub: 'El trabajo del oficial de operaciones con aviones de línea.', items: [
+      { id: 'carga', claves: 'hoja de carga loadsheet jet zfw tow lw underload índice mac lmc oficial de operaciones despacho' },
+    ] },
+    { plan: 'pro', titulo: 'Mantenimiento aeronáutico', sub: 'Para técnicos en mantenimiento: torque, medidas, ATA, MEL y tu licencia.', items: [
+      { id: 'torque', claves: 'torquimetro torque llave de torque lb in lb ft libras pulgada libras pie newton metro crowfoot adaptador extension arrastre autofrenante mecanico mantenimiento' },
+      { id: 'medidas', claves: 'sae milimetros pulgadas fraccion llave dado tornillo perno an an3 an4 rosca unf mecanico' },
+      { id: 'ata', claves: 'ata capitulos ispec 2200 ata 100 manual de mantenimiento amm ipc mecanico' },
+      { id: 'herramientas', claves: 'herramientas cuadro 1/4 3/8 1/2 3/4 micrometro calibrador vernier alambre de seguridad chaveta remache multimetro mecanico' },
+      { id: 'mel', claves: 'mel mmel cdl lista de equipo minimo lista maestra desviaciones configuracion diferir inoperativo categoria a b c d despacho mantenimiento' },
+      { id: 'tma', claves: 'tecnico en mantenimiento clase i clase ii licencia afac examen practico temario mecanico capacidad' },
+    ] },
+    { plan: 'pro', titulo: 'Licencia y carrera', sub: 'Tus requisitos, tus horas y tus vencimientos.', items: [
+      { id: 'ruta', claves: 'licencia requisitos afac horas médico certificado vencimiento revalidación reglamento' },
       { id: 'bitacora', claves: 'horas bitácora logbook calzo a calzo hobbs escuela cobro' },
     ] },
   ];
-  // La WEB solo ofrece las herramientas gratis; todo lo Pro vive en las apps de Play Store y App Store
-  // (decisión del 18-nov-2026: en las apps nativas sí se puede proteger el contenido contra capturas y proyección).
-  // true = en la web, las herramientas Pro muestran la invitación a descargar la app.
-  const CANDADO_PRO = true;
-  const GRATIS = new Set(CATALOGO.filter((g) => g.plan === 'gratis').flatMap((g) => g.items.map((x) => x.id)));
+  // Cuando exista el cobro (cuentas y suscripciones), poner en true: las herramientas Pro
+  // mostrarán la invitación a suscribirse. OJO: en una página estática esto es un "candado de cortesía";
+  // el candado real lo pone el servidor entregando los módulos Pro solo a suscriptores.
+  const CANDADO_PRO = false;
+  const GRATIS = new Set([...CATALOGO.filter((g) => g.plan === 'gratis').flatMap((g) => g.items.map((x) => x.id)), 'cuenta', 'progreso']); // Mi cuenta y Tu progreso siempre abiertos
 
   // Título y resumen de cada ficha: de la lista de calculadoras, de las guías o del propio catálogo
   function ficha(x) {
@@ -371,60 +426,19 @@
     $('#btnBack').hidden = true;
     const tile = (f, plan) => `<a class="tile" href="${f.href}" data-buscar="${sinAcentos(f.titulo + ' ' + f.resumen + ' ' + (f.claves || ''))}">
         <span class="ico">${ICO[f.id] || ''}</span><span><h2>${f.titulo}${plan === 'gratis' ? '' : ' <span class="pro">PRO</span>'}</h2><p>${f.resumen}</p></span></a>`;
-    const grupos = CANDADO_PRO ? CATALOGO.filter((g) => g.plan === 'gratis') : CATALOGO;
-    const secciones = grupos.map((g) => {
+    const secciones = CATALOGO.map((g) => {
       const fichas = g.items.map(ficha).filter(Boolean);
       return `<section class="grupo plan-${g.plan}" data-grupo><div class="grupocab"><h2>${g.titulo}</h2>${g.plan === 'gratis' ? '<span class="gratis-et">GRATIS</span>' : ''}<p>${g.sub}</p></div>
         <div class="grid">${fichas.map((f) => tile(f, g.plan)).join('')}</div></section>`;
     });
-    if (CANDADO_PRO) secciones.push(tarjetaApp());
-    else {
-      // Las secciones Pro van bajo un encabezado propio, para que se entienda qué es gratis y qué no
-      const iPro = CATALOGO.findIndex((g) => g.plan === 'pro');
-      secciones.splice(iPro, 0, `<div class="procab" data-grupo-titulo><h1>AIrborne Pro</h1><p><b>Acceso anticipado:</b> las herramientas marcadas <span class="pro">PRO</span> serán parte de la suscripción.</p></div>`);
-    }
-    return `<section class="hola"><h1>Herramientas de AIrborne Academy</h1><p>METAR y TAF en vivo, plan de vuelo OACI con formato AFAC y conversiones. Libres para todos, siempre.</p>
-      <div class="buscador"><span class="ico-b">${ICO.buscar}</span><input id="buscar" type="search" placeholder="Buscar: METAR, plan de vuelo, nudos…" autocomplete="off" aria-label="Buscar herramienta"></div></section>
-      ${rescateBitacora()}${secciones.join('')}<p class="nota" id="sinResultados" hidden>No encontré nada con esa palabra. Prueba con "METAR", "plan" o "nudos".</p>`;
-  }
-  // Tarjeta que presenta la app (lo Pro): solo texto, sin enlaces a herramientas que en la web no existen
-  function tarjetaApp() {
-    const lista = [
-      ['Planeación y performance', 'Triángulo de viento, tiempo y combustible, altitudes y TAS, viento cruzado, ascenso y descenso, peso y balance'],
-      ['Vuelo por instrumentos', 'Gradientes de salida, arcos DME, esperas, guía PBN'],
-      ['Licencia y carrera', 'Inglés aeronáutico RTARI con voz, bitácora de horas con base legal'],
-      ['Y en camino', 'Clases en video, tutor IA que cita OACI, AFAC y FAA, exámenes de práctica'],
-    ];
-    return `<div class="procab" data-grupo-titulo><h1>La app AIrborne Academy</h1>
-      <p>Todo lo demás vive en la app para iPhone y Android, donde tu suscripción y nuestro contenido están protegidos.</p>
-      <ul class="applista">${lista.map(([t, d]) => `<li><b>${t}:</b> ${d}</li>`).join('')}</ul>
-      <p><a class="boton oro" href="../#descargar">Descargar la app</a></p></div>`;
-  }
-  // Rescate de la bitácora: quien la usó en la web durante la beta puede descargar sus vuelos (sus datos son suyos)
-  function rescateBitacora() {
-    let l = []; try { l = JSON.parse(localStorage.getItem('air_bitacora') || '[]'); } catch (e) { l = []; }
-    if (!Array.isArray(l) || !l.length) return '';
-    return `<div class="card aviso-card"><h2>Tus vuelos de la bitácora siguen aquí</h2>
-      <p>En este navegador tienes ${l.length} ${l.length === 1 ? 'vuelo guardado' : 'vuelos guardados'}. La bitácora ahora vive en la app; descarga tus registros para no perderlos.</p>
-      <p><button type="button" class="boton oro" data-rescate="csv">Descargar CSV (Excel)</button> <button type="button" class="boton" data-rescate="json">Descargar copia completa (JSON)</button></p></div>`;
-  }
-  function activarRescate() {
-    document.querySelectorAll('[data-rescate]').forEach((b) => b.addEventListener('click', () => {
-      let l = []; try { l = JSON.parse(localStorage.getItem('air_bitacora') || '[]'); } catch (e) { return; }
-      let texto, tipo, ext;
-      if (b.dataset.rescate === 'json') { texto = JSON.stringify(l, null, 2); tipo = 'application/json'; ext = 'json'; }
-      else {
-        // CSV con todas las columnas que existan, separado por ";" y con BOM para que Excel respete los acentos
-        const cols = [...new Set(l.flatMap((v) => Object.keys(v)))];
-        const celda = (x) => `"${String(x ?? '').replace(/"/g, '""')}"`;
-        texto = '\ufeff' + [cols.map(celda).join(';'), ...l.map((v) => cols.map((c) => celda(v[c])).join(';'))].join('\r\n');
-        tipo = 'text/csv'; ext = 'csv';
-      }
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob([texto], { type: tipo }));
-      a.download = `bitacora_airborne_${new Date().toISOString().slice(0, 10)}.${ext}`;
-      document.body.appendChild(a); a.click(); a.remove();
-    }));
+    // Las secciones Pro van bajo un encabezado propio, para que se entienda qué es gratis y qué no
+    const iPro = CATALOGO.findIndex((g) => g.plan === 'pro');
+    secciones.splice(iPro, 0, `<div class="procab" data-grupo-titulo><h1>AIrborne Pro</h1><p>${CANDADO_PRO ? 'Todo lo de abajo es parte de la suscripción.' : '<b>Acceso anticipado:</b> durante la beta todo está abierto. Las herramientas marcadas <span class="pro">PRO</span> serán parte de la suscripción.'}</p></div>`);
+    return `<section class="hola"><h1>Herramientas de vuelo</h1><p>Encuentra lo que necesitas o búscalo. Funcionan sin internet una vez abiertas (menos la consulta de METAR y TAF en vivo).</p>
+      <p><a class="boton" href="#/cuenta">Mi cuenta · AIrborne Pro</a></p>
+      ${window.AIrProgreso ? window.AIrProgreso.tarjeta() : ''}
+      <div class="buscador"><span class="ico-b">${ICO.buscar}</span><input id="buscar" type="search" placeholder="Buscar: METAR, viento cruzado, bitácora…" autocomplete="off" aria-label="Buscar herramienta"></div></section>
+      ${secciones.join('')}<p class="nota" id="sinResultados" hidden>No encontré nada con esa palabra. Prueba con otra, por ejemplo "combustible" o "espera".</p>`;
   }
   // Buscador: filtra las fichas sin recargar
   function activarBuscador() {
@@ -441,12 +455,12 @@
       $('#sinResultados').hidden = total > 0;
     });
   }
-  // Invitación a la app (en la web, cuando alguien abre una herramienta Pro)
+  // Invitación a Pro (solo se usa cuando CANDADO_PRO = true)
   function invitacionPro(titulo) {
     $('#btnBack').hidden = false;
-    return `<section class="calc guia"><h1>${titulo}</h1><div class="card procard"><h2>Disponible en la app AIrborne Academy</h2>
-      <p>Esta herramienta vive en la app para iPhone y Android. En la web siguen libres para todos METAR y TAF, el plan de vuelo y las conversiones.</p>
-      <p><a class="boton oro" href="../#descargar">Descargar la app</a> <a class="boton" href="#/">Ver las herramientas gratis</a></p></div></section>`;
+    return `<section class="calc guia"><h1>${titulo}</h1><div class="card procard"><h2>Parte de AIrborne Pro</h2>
+      <p>Esta herramienta es parte de la suscripción. Las herramientas gratis (METAR y TAF, NOTAM, plan de vuelo y conversiones) siguen libres para todos.</p>
+      <p><a class="boton oro" href="../index.html#precios">Ver la suscripción</a> <a class="boton" href="#/">Volver al inicio</a></p></div></section>`;
   }
 
   function pantalla(h) {
@@ -507,7 +521,7 @@
       window.scrollTo(0, 0);
       return;
     }
-    if (!h) { vista.innerHTML = inicio(); activarBuscador(); activarRescate(); document.title = 'AIrborne Academy · Herramientas'; return; }
+    if (!h) { vista.innerHTML = inicio(); activarBuscador(); document.title = 'AIrborne Academy · Herramientas'; return; }
     vista.innerHTML = pantalla(h);
     document.title = h.titulo + ' · AIrborne Academy';
     $('#form').addEventListener('input', () => recalcular(h));
