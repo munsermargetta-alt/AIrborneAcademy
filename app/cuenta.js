@@ -405,7 +405,7 @@
         <li><b>${d.meses_ganados}</b><span>meses gratis ganados</span></li>
       </ul>
       <p class="nota">${progreso}</p>
-      <p class="nota"><b>Importante:</b> el programa da <b>únicamente meses gratis</b> de tu suscripción. <b>No se paga dinero</b>, no hay comisiones y los meses no se cambian por efectivo ni se transfieren. Máximo ${d.reglas.tope_anual} meses ganados en 365 días. Los meses se aplican solos: si aún no tienes tu primer cobro, se recorre; si ya pagas, tus siguientes cobros bajan a la mitad (2 cobros al 50 % = 1 mes). No cuentan cuentas de la misma persona (mismo dispositivo o misma cuenta de Mercado Pago). <a href="../referidos.html" target="_blank" rel="noopener">Reglas completas</a>.</p>
+      <p class="nota"><b>Importante:</b> AIrborne Academy <b>no paga comisiones ni retribución en efectivo o en especie</b>. El programa solo otorga <b>meses gratis</b> de tu propia suscripción; no tienen valor en dinero ni se transfieren. Máximo ${d.reglas.tope_anual} meses ganados en 365 días. Los meses se aplican solos: si aún no tienes tu primer cobro, se recorre; si ya pagas, tus siguientes cobros bajan a la mitad (2 cobros al 50 % = 1 mes). No participan cuentas de la misma persona (mismo dispositivo o misma cuenta de Mercado Pago). <a href="../referidos.html" target="_blank" rel="noopener">Bases completas</a>.</p>
     </div>`;
     const aviso = (t) => { $('#refAviso').textContent = t; };
     $('#bCompartirRef').addEventListener('click', async () => {
