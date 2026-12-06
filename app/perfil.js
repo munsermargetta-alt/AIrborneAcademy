@@ -19,7 +19,7 @@
 
   // Versiones vigentes de los documentos legales (la fecha de "Última actualización" de cada página).
   // Si cambian los términos o el aviso, se sube la versión aquí y la app vuelve a pedir el consentimiento.
-  const VERSIONES = { terminos: '2026-11-07', privacidad: '2026-11-25' };
+  const VERSIONES = { terminos: '2026-12-24', privacidad: '2026-11-25' };
 
   const LICENCIAS = {
     PP: 'Piloto privado',
