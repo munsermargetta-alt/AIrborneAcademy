@@ -14,6 +14,9 @@
  *      términos y privacidad (con su versión). El ranking es opcional y nunca viene marcado.
  *   5. DISPOSITIVOS: muestra en qué dispositivos está abierta la cuenta (máximo 2) y permite
  *      dar de baja uno para liberar su lugar. Las reglas viven en perfil.js y en el SQL 010.
+ *   6. INVITA A TUS COMPAÑEROS: el código de referido del alumno, para compartir por WhatsApp o copiar,
+ *      y cuántos invitados lleva. Quien llega con un enlace ?ref=CODIGO lo trae ya escrito al suscribirse.
+ *      Cada 2 compañeros que pagan = 1 mes gratis; solo meses, nunca dinero. Las reglas (descuento, meses gratis, tope) las decide el servidor: servicios/pagos-netlify/lib/referidos.mjs.
  *
  * Las decisiones de dinero (precio, montos, estados) las toma el servidor (servicios/pagos-netlify);
  * esta pantalla solo manda "mensual"/"anual" o la acción elegida.
@@ -117,6 +120,15 @@
   })();
   const canalGuardado = () => { try { return localStorage.getItem('air_canal'); } catch (e) { return null; } };
 
+  // Código de invitación: si llegó con ?ref=CODIGO, se recuerda para escribirlo solo al suscribirse.
+  // (Aquí solo se limpia el formato; si el código existe o no, lo revisa el servidor.)
+  (function recordarInvitacion() {
+    const ref = new URLSearchParams(location.search).get('ref');
+    const limpio = ref && String(ref).toUpperCase().replace(/[^A-Z0-9-]/g, '').slice(0, 16);
+    try { if (limpio && limpio.length >= 6) localStorage.setItem('air_ref', limpio); } catch (e) { /* sin almacenamiento */ }
+  })();
+  const invitacionGuardada = () => { try { return localStorage.getItem('air_ref') || ''; } catch (e) { return ''; } };
+
   async function guardarEncuesta(motivo, comentario) {
     const s = await sesionVigente(); if (!s || !motivo) return;
     // RLS: el alumno solo puede escribir SU encuesta (usuario_id lo pone la base de datos)
@@ -179,6 +191,9 @@
       ${aviso}
       <form id="fPlan" onsubmit="return false">
         <fieldset class="campo"><legend>Elige tu plan</legend>${op('mensual', 'Mensual')}${op('anual', 'Anual', 'Equivale a 2.3 meses gratis')}</fieldset>
+        <div class="campo"><label for="cCodigo">Código de invitación <span class="nota">(opcional)</span></label>
+          <input id="cCodigo" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="16" placeholder="Ej. RODRIGO-K7P2" value="${esc(invitacionGuardada())}">
+          <p class="nota">Si un compañero te invitó, tu primer cobro lleva medio mes de descuento (en el plan mensual, pagas la mitad).</p></div>
         <label class="consent"><input type="checkbox" id="cConsent"><span>Autorizo el <b>cobro recurrente</b> de mi plan con el medio de pago que elija en Mercado Pago, hasta que lo cancele. Te avisamos 5 días antes de cada renovación y puedes cancelar en cualquier momento desde Mi cuenta, sin penalización.</span></label>
         <p class="nota">Precios en MXN con IVA incluido. Al continuar aceptas los <a href="${esc(CFG.terminos)}" target="_blank" rel="noopener">términos de uso</a>.</p>
         <p><button class="boton oro" id="bSuscribir" data-mp-subscription-cta="without-plan-pending">Continuar a Mercado Pago</button></p>
@@ -188,8 +203,16 @@
       if (!$('#cConsent').checked) return pantallaPlanes(fallo('Para continuar, marca la casilla que autoriza el cobro recurrente.'));
       const plan = $('input[name="plan"]:checked').value;
       ev.target.disabled = true; ev.target.textContent = 'Abriendo Mercado Pago…'; // evita doble clic
-      try { const d = await api('/api/suscripcion/crear', { method: 'POST', body: JSON.stringify({ plan, consentimiento: true }) }); location.assign(d.init_point); }
-      catch (e) { pantallaPlanes(fallo(e)); }
+      const codigo = ($('#cCodigo').value || '').trim();
+      try {
+        const d = await api('/api/suscripcion/crear', { method: 'POST', body: JSON.stringify({ plan, consentimiento: true, ...(codigo ? { codigo } : {}) }) });
+        location.assign(d.init_point);
+      } catch (e) {
+        // Si el código no sirve, se olvida para no volver a escribirlo solo (el alumno puede corregirlo)
+        if (/^codigo_/.test(e.codigo || '')) { try { localStorage.removeItem('air_ref'); } catch (err) { /* nada */ } }
+        pantallaPlanes(fallo(e));
+        if (codigo && $('#cCodigo')) $('#cCodigo').value = codigo;
+      }
     });
   }
 
@@ -354,6 +377,47 @@
     $('#bEditarPerfil').addEventListener('click', () => { $('#cuentaPerfil').innerHTML = ''; $('#cuentaDispositivos').innerHTML = ''; pantallaPerfil(p); });
   }
 
+  /* ---------- 6. Invita a tus compañeros ---------- */
+  async function pintarReferidos() {
+    const caja = $('#cuentaReferidos'); if (!caja) return;
+    let d;
+    try { d = await api('/api/referidos'); }
+    catch (e) { caja.innerHTML = ''; return; } // si falla, no se muestra nada (no estorba al resto de la cuenta)
+    const mensaje = `Estoy estudiando para mi licencia con AIrborne Academy: preguntas tipo examen, cada respuesta con su fundamento en la norma. Con mi código ${d.codigo} tienes medio mes de descuento en tu primer cobro: ${d.enlace}`;
+    const porMes = d.reglas.referidos_por_mes || 2;
+    const siguiente = d.para_siguiente_mes === 1
+      ? 'Te falta <b>1</b> compañero para tu siguiente mes gratis.'
+      : `Te faltan <b>${d.para_siguiente_mes}</b> compañeros para tu siguiente mes gratis.`;
+    const progreso = siguiente + (d.faltan_para_bono > 0
+      ? ` Al llegar a ${d.reglas.bono.referidos}, 2 meses extra (te faltan ${d.faltan_para_bono}).`
+      : ' ¡Ya ganaste tus 2 meses extra!');
+    caja.innerHTML = `<div class="card invita">
+      <h2>Invita a tus compañeros</h2>
+      <p>Por cada <b>${porMes} compañeros</b> que se suscriban con tu código y paguen su primer cobro, <b>ganas 1 mes gratis</b>, acumulable. Al llegar a ${d.reglas.bono.referidos}, <b>2 meses extra</b>. Tu compañero recibe medio mes de descuento en su primer cobro.</p>
+      <div class="codigo-ref"><span class="nota">Tu código</span><b id="refCodigo">${esc(d.codigo)}</b></div>
+      <p class="acciones-ref"><button type="button" class="boton oro" id="bCompartirRef">Compartir</button>
+        <a class="boton" id="bWhatsRef" href="https://wa.me/?text=${encodeURIComponent(mensaje)}" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <button type="button" class="boton" id="bCopiarRef">Copiar enlace</button></p>
+      <p class="nota" id="refAviso" role="status"></p>
+      <ul class="ref-cuentas">
+        <li><b>${d.validos}</b><span>compañeros que ya pagaron</span></li>
+        <li><b>${d.pendientes}</b><span>suscritos, esperando su primer cobro</span></li>
+        <li><b>${d.meses_ganados}</b><span>meses gratis ganados</span></li>
+      </ul>
+      <p class="nota">${progreso}</p>
+      <p class="nota"><b>Importante:</b> el programa da <b>únicamente meses gratis</b> de tu suscripción. <b>No se paga dinero</b>, no hay comisiones y los meses no se cambian por efectivo ni se transfieren. Máximo ${d.reglas.tope_anual} meses ganados en 365 días. Los meses se aplican solos: si aún no tienes tu primer cobro, se recorre; si ya pagas, tus siguientes cobros bajan a la mitad (2 cobros al 50 % = 1 mes). No cuentan cuentas de la misma persona (mismo dispositivo o misma cuenta de Mercado Pago). <a href="../referidos.html" target="_blank" rel="noopener">Reglas completas</a>.</p>
+    </div>`;
+    const aviso = (t) => { $('#refAviso').textContent = t; };
+    $('#bCompartirRef').addEventListener('click', async () => {
+      if (navigator.share) { try { await navigator.share({ title: 'AIrborne Academy', text: mensaje }); } catch (e) { /* lo canceló */ } }
+      else $('#bWhatsRef').click();
+    });
+    $('#bCopiarRef').addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(mensaje); aviso('Listo: mensaje y enlace copiados.'); }
+      catch (e) { aviso(`Copia este enlace: ${d.enlace}`); }
+    });
+  }
+
   function pantallaDespedida(s) {
     pintar(`<div class="card despedida">
       <h2>Te vamos a extrañar en cabina</h2>
@@ -367,7 +431,7 @@
     const s = await sesionVigente();
     if (!s) return pantallaEntrar();
     $('#cuentaQuien').innerHTML = `Sesión: <b>${esc(s.email || '')}</b> · <button type="button" class="enlace" id="bSalir">Cerrar sesión</button>`;
-    $('#bSalir').addEventListener('click', () => { guardarSesion(null); $('#cuentaQuien').textContent = ''; $('#cuentaPerfil').innerHTML = ''; $('#cuentaDispositivos').innerHTML = ''; pantallaEntrar(); });
+    $('#bSalir').addEventListener('click', () => { guardarSesion(null); $('#cuentaQuien').textContent = ''; $('#cuentaPerfil').innerHTML = ''; $('#cuentaDispositivos').innerHTML = ''; $('#cuentaReferidos').innerHTML = ''; pantallaEntrar(); });
     // 1.º el perfil: si falta (cuenta nueva) o aceptó versiones viejas de los términos, se pide antes que nada
     cargando('Preparando tu cuenta…');
     let perfil = null, sinRed = false;
@@ -380,6 +444,7 @@
     }
     pintarResumenPerfil(perfil);
     pintarDispositivos();
+    pintarReferidos();
     cargando('Consultando tu suscripción…');
     try {
       const d = await api('/api/suscripcion/estado');
@@ -402,6 +467,7 @@
       return `<section class="calc guia" data-mp-subscriptions-page="without-plan-pending">
         <h1>Mi cuenta</h1><p class="nota" id="cuentaQuien"></p>
         <div id="cuentaVista" aria-live="polite"></div>
+        <div id="cuentaReferidos" aria-live="polite"></div>
         <div id="cuentaPerfil"></div>
         <div id="cuentaDispositivos" aria-live="polite"></div></section>`;
     },

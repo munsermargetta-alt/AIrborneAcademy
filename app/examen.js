@@ -223,7 +223,18 @@
       ${malas.length ? `<div class="card"><h2>Repasa lo que fallaste</h2>${malas.map(({ it, r: rr }) => `<details class="repaso"><summary>${esc(it.q.p)}</summary>
         <p>${rr == null ? '<b>Sin responder.</b>' : `Tu respuesta: <s>${esc(it.q.o[rr])}</s>`}<br>Correcta: <b>${esc(it.q.o[it.q.c])}</b></p><p>${esc(it.q.e)}</p><p class="fuente">Estudia: ${esc(it.q.ref)}</p></details>`).join('')}
         <p class="nota">Estas preguntas volverán mañana en tu "Repaso de hoy".</p></div>` : '<div class="ok">Sin errores. Estas preguntas regresarán en unos días para confirmar que no se te olvidan.</div>'}
+      <div class="card compartir-res"><h2>Comparte tu avance</h2>
+        <p class="nota">Una imagen lista para tu estado de WhatsApp o tu historia de Instagram. No lleva tu nombre ni tu correo.</p>
+        <p><button type="button" class="boton oro" id="exCompartir">Compartir mi resultado</button> <span class="nota" id="exCompartirAviso" role="status"></span></p></div>
       <div class="ejemplos"><button type="button" class="boton oro" id="exOtra">Otra ronda</button><button type="button" class="boton" id="exSalir">Volver al simulador</button></div>`;
+  }
+  // Datos para la tarjeta: calificación, licencia y la mejor materia (con al menos 3 preguntas, para que sea justa)
+  function datosTarjeta(r) {
+    const mejor = Object.entries(r.porMateria).filter(([, m]) => m.t >= 3)
+      .map(([k, m]) => ({ nombre: nombres()[k], pct: Math.round((m.a / m.t) * 100) }))
+      .sort((a, b) => b.pct - a.pct)[0] || null;
+    return { pct: r.pct, aciertos: r.aciertos, total: r.total, aprobado: r.pct >= S.meta, mejor,
+      licNombre: (LIC.find(([k]) => k === S.lic) || [null, S.lic])[1] };
   }
 
   // ---- Flujo ----
@@ -263,6 +274,7 @@
       e.historial = e.historial.slice(-30); guardar(e);
     }
     if (raiz.AIrProgreso) raiz.AIrProgreso.registrar('examen', { preguntas: S.resp.filter((x) => x != null).length, aciertos: r.aciertos });
+    S.r = r; // para la tarjeta de compartir
     pintar(vistaResultado(r));
     window.scrollTo(0, 0);
   }
@@ -290,6 +302,17 @@
     }));
     const sig = $('#exSig'); if (sig) sig.addEventListener('click', () => { S.i++; pintar(vistaPregunta()); window.scrollTo(0, 0); });
     const ant = $('#exAnt'); if (ant) ant.addEventListener('click', () => { S.i--; pintar(vistaPregunta()); });
+    // Compartir resultado (tarjeta.js)
+    const comp = $('#exCompartir'); if (comp) comp.addEventListener('click', async () => {
+      const aviso = $('#exCompartirAviso');
+      if (!raiz.AIrTarjeta || !S || !S.r) return;
+      comp.disabled = true; aviso.textContent = 'Preparando tu imagen…';
+      try {
+        const r = await raiz.AIrTarjeta.compartir(datosTarjeta(S.r));
+        aviso.textContent = r === 'descargada' ? 'Listo: la imagen se descargó. Súbela a tu estado o historia.' : r === 'compartida' ? '¡Gracias por compartir!' : '';
+      } catch (e) { aviso.textContent = 'No se pudo preparar la imagen. Intenta de nuevo.'; }
+      comp.disabled = false;
+    });
     const fin = $('#exFin'); if (fin) fin.addEventListener('click', () => {
       const sinResp = S.resp.filter((x) => x == null).length;
       if (S.modo === 'examen' && sinResp && !fin.dataset.seguro) { fin.dataset.seguro = '1'; fin.textContent = `Te faltan ${sinResp}. Toca otra vez para calificar`; return; }

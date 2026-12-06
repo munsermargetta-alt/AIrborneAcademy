@@ -360,3 +360,11 @@ ul.dispositivos{list-style:none;margin:10px 0;padding:0;display:grid;gap:8px}
 ul.dispositivos li{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 ul.dispositivos .acciones{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .etiqueta{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:rgba(242,195,90,.18);border:1px solid rgba(242,195,90,.5);vertical-align:middle}
+/* Invita a tus compañeros (Mi cuenta) */
+.invita .codigo-ref{display:flex;flex-direction:column;align-items:center;gap:4px;margin:14px 0;padding:14px;border:1px dashed rgba(242,195,90,.7);border-radius:14px;background:rgba(242,195,90,.07)}
+.invita .codigo-ref b{font-size:28px;letter-spacing:.08em;color:var(--gold-d,#8a5a00);font-family:ui-monospace,"JetBrains Mono",monospace}
+.invita .acciones-ref{display:flex;flex-wrap:wrap;gap:8px}
+.invita .ref-cuentas{list-style:none;padding:0;margin:12px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.invita .ref-cuentas li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px;padding:10px 6px;border:1px solid var(--line);border-radius:12px}
+.invita .ref-cuentas b{font-size:24px}
+.invita .ref-cuentas span{font-size:12px;opacity:.85}
