@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Guía gratis: NOTAM y METAR sin errores · AIrborne Academy</title>
+<meta name="description" content="Guía rápida gratuita para Piloto Privado, Piloto Comercial y Oficial de Operaciones: cómo leer METAR y NOTAM grupo por grupo y los errores más comunes.">
+<meta property="og:title" content="Guía gratis: NOTAM y METAR sin errores">
+<meta property="og:description" content="7 páginas para leer METAR y NOTAM sin equivocarte. Gratis, de AIrborne Academy.">
+<meta property="og:image" content="https://airborneacademy.app/img/guia-portada.jpg">
+<link rel="icon" href="img/favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+<!-- Medición anónima (Umami): sin cookies; solo cuenta visitas, canal de origen y descargas -->
+<script defer src="https://cloud.umami.is/script.js" data-website-id="66b6beea-8bb0-47d8-99d0-aff5244bca01"></script>
+<!--
+  guia.html — Primer paso del embudo: «enlace en la biografía» de TikTok / Instagram / WhatsApp.
+  Flujo: la persona deja su correo → se guarda en la lista (mismo servidor /api/lista-espera,
+  con origen "guia-<canal>") → aparece el botón de descarga del PDF.
+  Notas honestas:
+   - El PDF es público: quien tenga la liga puede bajarlo. El formulario es una puerta "suave";
+     el objetivo es pedir el correo con permiso, no esconder el archivo.
+   - Si el servidor no responde, igual se muestra la descarga: nunca dejamos a alguien sin su guía.
+-->
+<style>
+.guia{min-height:100vh;background:radial-gradient(90% 60% at 50% 0%,#203a72 0%,#0d1b3d 55%,#070f24 100%);color:#f7f1e3;padding:28px 18px 40px}
+.guia .wrap{max-width:980px;margin:0 auto;display:grid;grid-template-columns:1fr 300px;gap:40px;align-items:center}
+.guia .eyebrow{display:block}
+.guia .logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-family:var(--display);font-weight:700;margin-bottom:26px}
+.guia .logo img{height:40px}
+.guia h1{font-family:var(--display);font-size:clamp(30px,5vw,46px);line-height:1.06;color:#fff;margin:10px 0 14px}
+.guia h1 span{color:var(--gold)}
+.guia p.lead{font-size:18px;color:#dde4f1;max-width:520px}
+.guia ul{list-style:none;padding:0;margin:18px 0 22px}
+.guia li{padding-left:26px;position:relative;margin-bottom:8px;color:#dde4f1}
+.guia li::before{content:"✓";position:absolute;left:0;color:var(--gold);font-weight:700}
+.guia .portada{width:100%;border-radius:14px;box-shadow:0 24px 60px rgba(0,0,0,.45);border:1px solid rgba(242,195,90,.4)}
+.guia form{background:rgba(255,255,255,.06);border:1px solid rgba(242,195,90,.35);border-radius:16px;padding:18px;max-width:520px}
+.guia label{display:block;font-weight:600;margin-bottom:6px}
+.guia .fila{display:flex;gap:8px;flex-wrap:wrap}
+.guia input[type=email]{flex:1;min-width:200px;padding:13px 14px;border-radius:10px;border:1px solid var(--line);font:inherit;font-size:16px}
+.guia .acepto{display:flex;gap:8px;align-items:flex-start;font-weight:400;font-size:14px;color:#c9d3e6;margin-top:12px}
+.guia .acepto a{color:var(--gold)}
+.guia .trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.guia .msg{min-height:22px;margin:10px 0 0;font-size:15px}
+.guia .msg.error{color:#ffb4bf}
+.guia .listo{display:none;max-width:520px}
+.guia .listo.ver{display:block}
+.guia .listo .btn{font-size:18px;padding:14px 22px}
+.guia .listo p{color:#dde4f1}
+.guia small.legal{display:block;padding:0;margin-top:26px;color:#93a1bb;font-size:12.5px;max-width:560px}
+@media (max-width:760px){.guia .wrap{grid-template-columns:1fr}.guia .portada{display:none}}
+</style>
+</head>
+<body>
+<main class="guia">
+  <div class="wrap">
+    <div>
+      <a class="logo" href="./"><img src="img/logo.png" alt="AIrborne Academy"></a>
+      <span class="eyebrow">Guía rápida gratuita</span>
+      <h1>NOTAM y METAR<br><span>sin errores</span></h1>
+      <p class="lead">Los dos reportes que más se preguntan en el examen —y que más se malinterpretan antes de volar— explicados grupo por grupo.</p>
+      <ul>
+        <li>METAR de izquierda a derecha, con un ejemplo real en formato</li>
+        <li>Los 6 errores más comunes (viento verdadero, UTC, bases de nubes…)</li>
+        <li>Cómo leer las letras de un NOTAM y su código Q</li>
+        <li>Lista de revisión antes de cada vuelo</li>
+      </ul>
+
+      <form id="formGuia" novalidate>
+        <label for="correoGuia">¿A qué correo te la mandamos?</label>
+        <div class="fila">
+          <input id="correoGuia" name="correo" type="email" inputmode="email" autocomplete="email" placeholder="piloto@correo.com" required maxlength="254">
+          <button class="btn gold" type="submit" data-umami-event="guia-registro">Quiero la guía</button>
+        </div>
+        <div class="trampa" aria-hidden="true"><label for="empresaGuia">Empresa</label><input id="empresaGuia" name="empresa" tabindex="-1" autocomplete="off"></div>
+        <label class="acepto"><input type="checkbox" id="aceptoGuia" required><span>Acepto el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y recibir de AIrborne Academy la guía, consejos de estudio y avisos del lanzamiento. Puedo darme de baja cuando quiera.</span></label>
+        <p class="msg" id="msgGuia" role="status" aria-live="polite"></p>
+      </form>
+
+      <div class="listo" id="listoGuia">
+        <p><b>¡Listo, ya es tuya!</b> Descárgala aquí. El 24 de diciembre te escribimos con tu acceso anticipado a la app.</p>
+        <a class="btn gold" href="guias/AIrborne-Guia-NOTAM-METAR.pdf" download data-umami-event="guia-descarga">Descargar la guía (PDF)</a>
+        <p style="margin-top:14px">¿Quieres practicar ya? <a href="./#acceso-anticipado" style="color:var(--gold)">Conoce la app</a>.</p>
+      </div>
+
+      <small class="legal">Material de estudio. No sustituye la instrucción de un centro de capacitación autorizado ni la información aeronáutica oficial vigente.</small>
+    </div>
+    <img class="portada" src="img/guia-portada.jpg" alt="Portada de la guía NOTAM y METAR sin errores" width="520" height="736">
+  </div>
+</main>
+<script>
+(() => {
+  const API = 'https://airborne-pagos.netlify.app/api/lista-espera';
+  // Canal: ?utm_source=tiktok o ?o=ig → se guarda como "guia-tiktok", "guia-ig"… (máx. 40 caracteres)
+  let canal = '';
+  try {
+    const q = new URLSearchParams(location.search);
+    canal = (q.get('utm_source') || q.get('o') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 33);
+  } catch (e) { /* sin parámetros */ }
+  const origen = canal ? 'guia-' + canal : 'guia';
+
+  const form = document.getElementById('formGuia');
+  const msg = document.getElementById('msgGuia');
+  const listo = document.getElementById('listoGuia');
+  const mostrarDescarga = () => { form.hidden = true; listo.classList.add('ver'); };
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const correo = form.correo.value.trim();
+    msg.className = 'msg';
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) { msg.textContent = 'Revisa tu correo: parece que le falta algo.'; msg.classList.add('error'); return; }
+    if (!document.getElementById('aceptoGuia').checked) { msg.textContent = 'Para enviártela, acepta el aviso de privacidad.'; msg.classList.add('error'); return; }
+    const boton = form.querySelector('button'); boton.disabled = true; msg.textContent = 'Un momento…';
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ correo, consentimiento: true, empresa: form.empresa.value, origen }) });
+      if (r.status === 400) {                       // correo o casilla inválidos: que lo corrija
+        const d = await r.json().catch(() => ({}));
+        msg.textContent = d.mensaje || 'Revisa tus datos.'; msg.classList.add('error'); boton.disabled = false; return;
+      }
+      // 200, 429 (muchos intentos) o 503: igual entregamos la guía
+      mostrarDescarga();
+    } catch (err) {
+      mostrarDescarga();                             // sin conexión con el servidor: no la dejamos sin guía
+    }
+  });
+})();
+</script>
+</body>
+</html>
