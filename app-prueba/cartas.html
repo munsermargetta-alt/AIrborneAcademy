@@ -1,0 +1,1268 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1630">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="../img/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icono-180.png">
+<title>Cartas guiadas · AIrborne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
+<style>
+/*
+ * Cartas guiadas. Estructura de la página:
+ *   1. Encabezado y aviso de uso (solo entrenamiento).
+ *   2. Herramienta: la carta (SVG dibujado con datos del PIA) a la izquierda y la lección
+ *      paso a paso a la derecha. Cada paso acerca la carta al bloque que explica.
+ *   3. «Vuélala»: la misma carta en 3D con el avión volando el procedimiento.
+ *   4. Así se lee una carta Jeppesen (sin reproducir ninguna).
+ *   5. Fuentes.
+ * Colores: los de la marca (azul marino y oro), con tema claro y oscuro.
+ */
+:root{
+  --bg:#f3f5f9; --panel:#fff; --ink:#0f1d3a; --muted:#56627a; --line:#d6dce8;
+  --navy:#0b1630; --navy2:#1b2f6b; --gold:#f2c35a; --gold-d:#9a6b0e;
+  --ok:#1f7a4d; --ok-bg:#dff3e8; --bad:#b42318; --bad-bg:#fbe4e1;
+  /* Colores de la carta */
+  --c-papel:#fbfcfe; --c-tinta:#0b1630; --c-tenue:#6b7894; --c-reticula:#dfe4ee;
+  --c-ruta:#1b2f6b; --c-final:#0b1630; --c-frustrada:#9a6b0e; --c-oro:#c8921a;
+  --c-relieve1:#f6e7cf; --c-relieve2:#e9c79a; --c-zona:#f4d9d5; --c-pista:#0b1630;
+  --display:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#08101f; --panel:#101b33; --ink:#e8edf6; --muted:#9aa7bf; --line:#22304f;
+  --navy2:#9fb4e6; --gold-d:#f2c35a; --ok:#4cc38a; --ok-bg:#12352a; --bad:#ff8a7a; --bad-bg:#3a1714;
+  --c-papel:#0c1530; --c-tinta:#e8edf6; --c-tenue:#8d9bb8; --c-reticula:#1d2a48;
+  --c-ruta:#9fb4e6; --c-final:#e8edf6; --c-frustrada:#f2c35a; --c-oro:#f2c35a;
+  --c-relieve1:#2a2316; --c-relieve2:#4a3a1e; --c-zona:#3a1d22; --c-pista:#e8edf6; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#08101f; --panel:#101b33; --ink:#e8edf6; --muted:#9aa7bf; --line:#22304f;
+  --navy2:#9fb4e6; --gold-d:#f2c35a; --ok:#4cc38a; --ok-bg:#12352a; --bad:#ff8a7a; --bad-bg:#3a1714;
+  --c-papel:#0c1530; --c-tinta:#e8edf6; --c-tenue:#8d9bb8; --c-reticula:#1d2a48;
+  --c-ruta:#9fb4e6; --c-final:#e8edf6; --c-frustrada:#f2c35a; --c-oro:#f2c35a;
+  --c-relieve1:#2a2316; --c-relieve2:#4a3a1e; --c-zona:#3a1d22; --c-pista:#e8edf6; color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:44px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.1}
+h1{font-size:clamp(2rem,5vw,2.9rem);font-weight:700}
+h2{font-size:1.9rem;font-weight:700}
+h3{font-size:1.3rem;font-weight:600}
+p{margin:0}
+.eyebrow{font-family:var(--display);text-transform:uppercase;letter-spacing:.12em;font-size:.85rem;color:var(--gold-d);font-weight:600}
+.lead{color:var(--muted);max-width:68ch}
+header{display:grid;gap:10px}
+.aviso{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line);border-left:4px solid var(--gold);background:var(--panel);border-radius:10px;padding:12px 14px;font-size:.92rem;color:var(--muted);max-width:80ch}
+.aviso b{color:var(--ink)}
+.selector{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.92rem;color:var(--muted)}
+.chip{font:inherit;font-weight:600;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 14px}
+.chip[aria-pressed="true"]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+
+/* Herramienta: carta + lección */
+.tool{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:900px){.tool{grid-template-columns:minmax(0,1fr)}}
+.board{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px;display:grid;gap:8px;position:sticky;top:12px}
+@media (max-width:900px){.board{position:sticky;top:0;z-index:2}}
+.board svg{width:100%;height:auto;display:block;border-radius:8px;background:var(--c-papel);max-height:72vh;touch-action:pan-y}
+@media (max-width:900px){.board svg{max-height:46vh}}
+.boardbar{display:flex;gap:8px;flex-wrap:wrap;justify-content:space-between;align-items:center;font-size:.85rem;color:var(--muted)}
+.btn{font:inherit;font-weight:600;padding:9px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn:hover{border-color:var(--navy2)}
+.btn.prim{background:var(--navy);border-color:var(--navy);color:#fff}
+.btn.oro{background:var(--gold);border-color:var(--gold);color:#0b1630}
+.btn:focus-visible,.op:focus-visible,.chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.btn[disabled]{opacity:.45;cursor:default}
+
+.leccion{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;display:grid;gap:16px}
+.puntos{display:flex;gap:6px;flex-wrap:wrap}
+.punto{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);background:var(--panel);color:var(--muted);font:600 .85rem var(--mono);cursor:pointer}
+.punto[aria-current="step"]{background:var(--navy);border-color:var(--navy);color:#fff}
+.punto.hecho{border-color:var(--ok);color:var(--ok)}
+.leccion .txt{display:grid;gap:10px}
+.leccion .txt p b{color:var(--ink)}
+.preg{border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:10px}
+.preg h4{margin:0;font-size:1rem}
+.ops{display:grid;gap:8px}
+.op{font:inherit;text-align:left;padding:10px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.op:hover{border-color:var(--navy2)}
+.op.bien{border-color:var(--ok);background:var(--ok-bg)}
+.op.malo{border-color:var(--bad);background:var(--bad-bg)}
+.fb{font-size:.92rem;padding:10px 12px;border-radius:10px}
+.fb.bien{background:var(--ok-bg)} .fb.malo{background:var(--bad-bg)}
+.nav{display:flex;justify-content:space-between;gap:8px}
+.brief{width:100%;border-collapse:collapse;font-size:.93rem}
+.brief th{text-align:left;font-family:var(--display);font-weight:600;color:var(--gold-d);padding:6px 10px 6px 0;vertical-align:top;white-space:nowrap}
+.brief td{padding:6px 0;border-bottom:1px solid var(--line)}
+.marcador{font-size:.9rem;color:var(--muted)}
+
+/* Carta: capas que se atenúan o resaltan según el paso */
+#carta [data-capa]{transition:opacity .35s}
+#carta.enfoque [data-capa]:not(.activa){opacity:.16}
+#carta .marco{fill:none;stroke:var(--c-reticula);stroke-width:1.5}
+#carta .activa .marco{stroke:var(--c-oro);stroke-width:3}
+#carta text{font-family:var(--body);fill:var(--c-tinta)}
+#carta .mono{font-family:var(--mono)}
+#carta .disp{font-family:var(--display)}
+#carta .tenue{fill:var(--c-tenue)}
+@media (prefers-reduced-motion:reduce){#carta [data-capa]{transition:none}}
+
+/* Vuélala: 3D */
+.vuelo{display:grid;gap:14px}
+.escena{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.escena canvas{display:block;width:100%;height:auto;touch-action:none;cursor:grab}
+.escena canvas:active{cursor:grabbing}
+.hud{position:absolute;left:12px;top:12px;display:grid;gap:2px;background:rgba(11,22,48,.78);color:#fff;border-radius:10px;padding:10px 12px;font:500 .82rem var(--mono);min-width:200px;pointer-events:none}
+.hud b{font-family:var(--display);font-size:1rem;color:var(--gold);letter-spacing:.02em}
+/* Aviso de mínimos estilo PFD: texto ámbar en caja, parpadea 3 veces */
+.minimos{position:absolute;right:14px;top:14px;display:none;font:700 1.15rem var(--mono);letter-spacing:.08em;color:#ffb020;background:rgba(11,22,48,.86);border:2px solid #ffb020;border-radius:6px;padding:6px 12px;pointer-events:none}
+.minimos.ver{display:block;animation:parpadeo .5s steps(2,start) 6}
+.minimos.aprox{color:#fff;border-color:#fff}
+@keyframes parpadeo{to{visibility:hidden}}
+@media (prefers-reduced-motion:reduce){.minimos.ver{animation:none}}
+.diag-espera{display:block;width:100%;max-width:420px;margin:10px auto 4px;background:var(--c-fondo-carta,#f7f9fc);border:1px solid var(--c-tenue,#cfd6e2);border-radius:12px}
+.diag-pie{font-size:.82rem;opacity:.8;text-align:center;margin:0 0 8px}
+.decision{position:absolute;inset:auto 12px 12px 12px;background:rgba(11,22,48,.92);color:#fff;border-radius:12px;padding:14px;display:none;gap:10px}
+.decision.ver{display:grid}
+.decision p{font-size:.98rem}
+.decision .fila{display:flex;gap:8px;flex-wrap:wrap}
+.controles{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.zoom{display:inline-flex;gap:6px}.zoom .btn{min-width:44px;font-size:1.2rem;padding:6px 12px}
+.controles label{font-size:.9rem;color:var(--muted);display:flex;gap:6px;align-items:center}
+select{font:inherit;padding:8px 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink)}
+.nota{font-size:.86rem;color:var(--muted)}
+
+/* Jeppesen */
+.jepp{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:24px;align-items:start}
+@media (max-width:800px){.jepp{grid-template-columns:minmax(0,1fr)}}
+.tabla{width:100%;border-collapse:collapse;font-size:.93rem;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.tabla th,.tabla td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.tabla th{font-family:var(--display);font-weight:600;font-size:1rem;background:var(--bg)}
+.esquema{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.esquema svg{width:100%;height:auto;display:block}
+footer{font-size:.85rem;color:var(--muted);display:grid;gap:6px}
+footer a{color:var(--navy2)}
+section{display:grid;gap:16px}
+</style>
+</head>
+<body>
+
+<nav style="background:#0b1630;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;display:flex;align-items:center;gap:10px">
+  <a href="index.html" style="color:#fff;text-decoration:none;font-size:30px;line-height:1" aria-label="Volver a herramientas">‹</a>
+  <a href="index.html"><img src="../img/logo.png" alt="AIrborne Academy" style="height:34px;width:auto;display:block"></a>
+</nav>
+
+<div class="wrap">
+<header>
+  <span class="eyebrow">AIrborne · Vuelo por instrumentos</span>
+  <h1>Cartas guiadas: aprende a leer una aproximación</h1>
+  <p class="lead">Cartas reales del PIA de México, redibujadas y explicadas bloque por bloque, en el orden en que la lee un piloto. Cada paso acerca la carta a lo que estás aprendiendo y te pregunta para que lo fijes. Al final, la vuelas en 3D.</p>
+  <div class="aviso" role="note"><span aria-hidden="true">⚠</span><p id="aviso"></p></div>
+  <div class="selector" id="selector" aria-label="Carta"></div>
+</header>
+
+<div class="tool">
+  <div class="board">
+    <svg id="carta" viewBox="0 0 1000 1600" role="img"></svg>
+    <div class="boardbar">
+      <span id="zonaTxt">Carta completa</span>
+      <span style="display:flex;gap:6px">
+        <span class="zoom"><button class="btn" id="cMas" type="button" aria-label="Acercar la carta">+</button><button class="btn" id="cMenos" type="button" aria-label="Alejar la carta">−</button></span>
+        <button class="btn" id="btnCompleta" type="button">Carta completa</button>
+        <button class="btn" id="btnPaso" type="button">Acercar al paso</button>
+      </span>
+    </div>
+  </div>
+
+  <div class="leccion" aria-live="polite">
+    <div class="puntos" id="puntos" role="list" aria-label="Pasos de la lección"></div>
+    <div><span class="eyebrow" id="pasoNum"></span><h2 id="pasoTit"></h2></div>
+    <div class="txt" id="pasoTxt"></div>
+    <div id="pasoPregs" style="display:grid;gap:12px"></div>
+    <div class="nav">
+      <button class="btn" id="btnAnt" type="button">‹ Anterior</button>
+      <span class="marcador" id="marcador"></span>
+      <button class="btn prim" id="btnSig" type="button">Siguiente ›</button>
+    </div>
+  </div>
+</div>
+
+<section class="vuelo" aria-labelledby="vueloTit">
+  <span class="eyebrow">La carta cobra vida</span>
+  <h2 id="vueloTit">Vuélala en 3D</h2>
+  <p class="lead" id="vueloLead"></p>
+  <div class="escena">
+    <canvas id="escena" aria-label="Vista 3D del procedimiento sobre el terreno"></canvas>
+    <div class="hud" id="hud" aria-hidden="true"></div>
+    <div class="minimos" id="avisoMin" role="status" aria-live="assertive"></div>
+    <div class="decision" id="decision" role="dialog" aria-labelledby="decTit">
+      <p id="decTit"><b>Estás en la MDA, 8080 ft.</b> ¿Tienes la pista a la vista?</p>
+      <div class="fila">
+        <button class="btn oro" id="decSi" type="button">Sí, la veo: aterrizo</button>
+        <button class="btn" id="decNo" type="button" style="background:#fff">No: mantengo la MDA hasta el MAPt</button>
+      </div>
+    </div>
+  </div>
+  <div class="controles">
+    <button class="btn prim" id="vPlay" type="button">▶ Volar</button>
+    <button class="btn" id="vReset" type="button">⟲ Desde el inicio</button>
+    <label>Velocidad de simulación <select id="vVel"><option value="10">×10</option><option value="20" selected>×20</option><option value="40">×40</option></select></label>
+    <label>Cámara <select id="vCam"><option value="orbita">Libre (arrastra)</option><option value="lateral">De lado: corte transversal</option><option value="persecucion">Detrás del avión</option><option value="arriba">Desde arriba</option></select></label>
+  </div>
+  <div class="controles">
+    <span class="zoom"><button class="btn" id="vMas" type="button" aria-label="Acercar">+</button><button class="btn" id="vMenos" type="button" aria-label="Alejar">−</button></span>
+    <button class="chip" id="vSeguir" type="button" aria-pressed="false">Seguir al avión</button>
+    <button class="chip" id="vVoz" type="button" aria-pressed="true" title="Avisos de voz en inglés: mínimos y altura en el aterrizaje">🔊 Avisos de voz</button>
+    <label>Terreno <select id="vRelieve"><option value="silueta" selected>Silueta</option><option value="semisolido">Semisólido</option><option value="solido">Sólido</option><option value="oculto">Oculto</option></select></label>
+    <label>Colores <select id="vColor"><option value="relativo" selected>Según tu altitud (TAWS)</option><option value="elevacion">Por elevación</option></select></label>
+    <label>Altura <select id="vExag"><option value="1">Real ×1</option><option value="2" selected>Exagerada ×2</option><option value="4">Exagerada ×4</option></select></label>
+  </div>
+  <p class="nota"><b>Cómo moverte:</b> arrastra con un dedo para girar; pellizca con dos dedos para acercar o alejar y arrástralos para mover la vista. En computadora, la rueda del ratón hace zoom. <b>Colores del terreno:</b> en «Según tu altitud» el terreno cambia de color mientras vuelas: rojo si está a menos de 100 ft debajo de ti o más arriba, ámbar entre 100 y 1000 ft debajo, verde más abajo. Es la lógica de alerta de terreno (TAWS) de las cabinas modernas, y aplica también a los edificios. <b>Altura exagerada:</b> todas las alturas (la del avión, la del terreno y la de los edificios) se multiplican para que el descenso se note; en ×1 se ve tal cual, casi plano.</p>
+  <p class="nota" id="vNota"></p>
+</section>
+
+<section aria-labelledby="jeppTit">
+  <span class="eyebrow">Para cuando tu escuela te dé Jeppesen</span>
+  <h2 id="jeppTit">Así se lee una carta Jeppesen</h2>
+  <p class="lead">Los datos son los mismos: Jeppesen los toma del PIA, igual que nosotros. Cambia el acomodo. Si aquí aprendes qué significa cada dato, en una Jeppesen solo tienes que saber dónde buscarlo. Este esquema es nuestro: no reproduce ninguna carta comercial.</p>
+  <div class="jepp">
+    <div class="esquema" id="esquemaJepp"></div>
+    <table class="tabla">
+      <thead><tr><th>Dato</th><th>En esta carta del PIA</th><th>En una Jeppesen</th></tr></thead>
+      <tbody id="tablaJepp"></tbody>
+    </table>
+  </div>
+  <p class="nota">Consejo: en cualquier formato, lee siempre en el mismo orden: encabezado, frecuencias, notas, frustrada, planta, perfil y mínimos. Jeppesen y su formato son de su respectivo titular; AIrborne no tiene relación con esa empresa.</p>
+</section>
+
+<footer>
+  <p id="fuente"></p>
+  <p>Material de estudio de AIrborne Academy: no sustituye la instrucción de un centro autorizado ni la carta vigente del PIA. Relieve y edificios: elevaciones de la carta; donde la carta no da coordenadas, la posición es aproximada.</p>
+</footer>
+</div>
+
+<script src="cartas_datos.js"></script>
+<script src="cartas.js"></script>
+<script>
+(function () {
+  'use strict';
+  const D = window.AIrCartasDatos, C = window.AIrCartas;
+  const $ = (id) => document.getElementById(id);
+  const svg = $('carta');
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const reducido = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const f1 = (n) => Math.round(n * 10) / 10;
+  const tres = (n) => String(Math.round(((n % 360) + 360) % 360) || 360).padStart(3, '0');
+
+  // Estado de la carta cargada. Todo se recalcula al cambiar de carta.
+  let carta, G, LY, PL, PF, trayAt, trayFr;
+
+  // ---------------------------------------------------------------
+  // Utilidades de dibujo SVG
+  // ---------------------------------------------------------------
+  const linea = (pts) => pts.map((p, i) => (i ? 'L' : 'M') + f1(p[0]) + ' ' + f1(p[1])).join(' ');
+  const txt = (x, y, s, o = {}) => `<text x="${f1(x)}" y="${f1(y)}" font-size="${o.t || 16}"${o.a ? ` text-anchor="${o.a}"` : ''}${o.c ? ` class="${o.c}"` : ''}${o.w ? ` font-weight="${o.w}"` : ''}${o.rot != null ? ` transform="rotate(${f1(o.rot)} ${f1(x)} ${f1(y)})"` : ''}${o.f ? ` style="fill:${o.f}"` : ''}>${esc(s)}</text>`;
+  // Parte un texto en renglones de cierto largo.
+  const renglones = (s, n) => { const out = []; let r = ''; for (const w of String(s).split(' ')) { if ((r + ' ' + w).trim().length > n) { out.push(r.trim()); r = w; } else r += ' ' + w; } if (r.trim()) out.push(r.trim()); return out; };
+  const medio = (a, b, t = 0.5) => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+
+  // Posición en la planta (px) de un punto en NM.
+  const P = (p) => [PL.x0 + (p.x - PL.cx) * PL.esc, PL.yc - (p.y - PL.cy) * PL.esc];
+  // Ángulo en pantalla de una recta (para escribir rumbos a lo largo de ella).
+  const anguloPx = (a, b) => { const [x1, y1] = P(a), [x2, y2] = P(b); let g = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI; if (g > 90) g -= 180; if (g < -90) g += 180; return g; };
+  // Perfil: x (DME o NM al umbral) y altitud a px.
+  const PX = (x) => PF.l + (PF.x0 - x) * PF.w / (PF.x0 - PF.x1);
+  const PY = (a) => PF.b - (a - PF.a0) * PF.h / (PF.a1 - PF.a0);
+
+  // ---------------------------------------------------------------
+  // 1. Acomodo de la carta: alto de cada bloque según su contenido
+  // ---------------------------------------------------------------
+  function acomodo() {
+    const fr = renglones(carta.frustrada.es, 104);
+    const notas = renglones('NOTAS: ' + carta.notas.map((n) => n.es).join(' · '), 112);
+    const falla = carta.fallaCom ? renglones(carta.fallaCom.es, 108) : [];
+    const yN = 140;
+    const hN = 34 + fr.length * 20 + 8 + notas.length * 20 + (falla.length ? 10 + falla.length * 19 : 0) + 10;
+    const yP = yN + hN + 6, hP = 760;
+    const yF = yP + hP + 8, hF = 262;
+    const filasM = carta.minimos.filas.length;
+    const yM = yF + hF + 6, hM = 120 + 50 + filasM * 44;
+    const total = yM + hM + 26;
+    return { fr, notas, falla, yN, hN, yP, hP, yF, hF, yM, hM, total,
+      zonas: { todo: [0, 0, 1000, total], encabezado: [0, 0, 1000, 136], notas: [0, yN - 4, 1000, hN + 8], planta: [0, yP - 6, 1000, hP + 12], perfil: [0, yF - 4, 1000, hF + 8], minimos: [0, yM - 4, 1000, hM + 8] } };
+  }
+
+  // Escala y centro de la planta: a mano (vista.esc) o encuadrando todo el procedimiento.
+  function encuadre() {
+    const v = carta.vista;
+    const x0 = 500, yc = LY.yP + LY.hP / 2;
+    if (!v.auto) return { esc: v.esc, cx: v.cx, cy: v.cy - (LY.hP / 2) / v.esc, x0, yc };
+    const lim = C.limites(carta, G), m = 2.6; // margen para que quepan las etiquetas
+    const w = lim.x1 - lim.x0 + 2 * m, h = lim.y1 - lim.y0 + 2 * m;
+    const e = Math.min(940 / w, (LY.hP - 30) / h);
+    return { esc: e, cx: (lim.x0 + lim.x1) / 2, cy: (lim.y0 + lim.y1) / 2, x0, yc };
+  }
+
+  // ---------------------------------------------------------------
+  // 2. Dibujo de la carta
+  // ---------------------------------------------------------------
+  // Símbolo de cada tipo de punto.
+  function simbolo(tipo, x, y, color) {
+    const c = color || 'var(--c-tinta)';
+    if (tipo === 'faf') return `<path d="M${x - 9} ${y - 9}L${x + 9} ${y + 9}M${x + 9} ${y - 9}L${x - 9} ${y + 9}" stroke="${c}" stroke-width="3.5"/>`;
+    if (tipo === 'rnav' || tipo === 'rnav-sobre') {
+      const est = `<path d="M${x} ${y - 10}L${x + 3} ${y - 3}L${x + 10} ${y}L${x + 3} ${y + 3}L${x} ${y + 10}L${x - 3} ${y + 3}L${x - 10} ${y}L${x - 3} ${y - 3}Z" fill="var(--c-papel)" stroke="${c}" stroke-width="1.6"/>`;
+      return est + (tipo === 'rnav-sobre' ? `<circle cx="${x}" cy="${y}" r="12" fill="none" stroke="${c}" stroke-width="1.6"/>` : '');
+    }
+    if (tipo === 'escalon') return `<line x1="${x - 9}" y1="${y}" x2="${x + 9}" y2="${y}" stroke="${c}" stroke-width="3"/>`;
+    if (tipo === 'vor' || tipo === 'nada') return '';
+    return `<circle cx="${x}" cy="${y}" r="5" fill="var(--c-papel)" stroke="${c}" stroke-width="2"/>`;
+  }
+
+  // Altitud con la convención de las cartas: subrayada = mínima; raya arriba y abajo = obligatoria.
+  function altitudFijo(x, y, alt, tipo, ancla) {
+    if (!alt) return '';
+    const w = String(alt).length * 9.2, x0 = ancla === 'end' ? x - w : x;
+    let h = txt(x, y, alt, { t: 15, c: 'mono', w: 600, a: ancla });
+    if (tipo === 'min' || tipo === 'exacta') h += `<line x1="${f1(x0)}" y1="${y + 4}" x2="${f1(x0 + w)}" y2="${y + 4}" stroke="var(--c-tinta)" stroke-width="1.4"/>`;
+    if (tipo === 'exacta') h += `<line x1="${f1(x0)}" y1="${y - 14}" x2="${f1(x0 + w)}" y2="${y - 14}" stroke="var(--c-tinta)" stroke-width="1.4"/>`;
+    return h;
+  }
+
+  function dibujarCarta() {
+    const A = carta.aeropuerto, V = G.radioayudas.find((r) => r.principal); // con su posición en NM
+    const capaDe = {}; // capa de cada punto: la del tramo que llega a él
+    carta.ruta.forEach((t, i) => { if (i === 0) capaDe[t.de] = 'entrada'; capaDe[t.a] = t.capa || 'entrada'; });
+    (carta.rutaAlterna || []).forEach((t) => { capaDe[t.de] = capaDe[t.de] || 'entrada'; capaDe[t.a] = capaDe[t.a] || 'entrada'; });
+    carta.frustradaRuta.puntos.forEach((id) => { capaDe[id] = capaDe[id] || 'frustrada'; });
+    if (carta.puntos[carta.final.mapt] && carta.puntos[carta.final.mapt].simbolo !== 'vor') capaDe[carta.final.mapt] = 'final';
+    Object.keys(carta.puntos).forEach((id) => { capaDe[id] = capaDe[id] || 'entrada'; });
+
+    let h = `<title>${esc(`Carta ${carta.procedimiento} de ${A.nombre}, dibujada por AIrborne con datos del PIA`)}</title><defs>
+      ${[['fl', 'var(--c-ruta)'], ['flF', 'var(--c-final)'], ['flM', 'var(--c-frustrada)']].map(([id, c]) => `<marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="${c}"/></marker>`).join('')}
+      <pattern id="rayas" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="10" height="10" fill="var(--c-zona)"/><line x1="0" y1="0" x2="0" y2="10" stroke="var(--bad)" stroke-opacity=".25" stroke-width="3"/></pattern>
+      <clipPath id="clipPlanta"><rect x="12" y="${LY.yP}" width="976" height="${LY.hP}"/></clipPath>
+      <radialGradient id="relG"><stop offset="0" stop-color="var(--c-relieve2)"/><stop offset=".55" stop-color="var(--c-relieve1)"/><stop offset="1" stop-color="var(--c-relieve1)" stop-opacity="0"/></radialGradient>
+    </defs>`;
+
+    // --- Encabezado ---
+    h += `<g data-capa="encabezado"><rect x="0" y="0" width="1000" height="70" fill="#0b1630"/>
+      ${txt(24, 30, `${A.nombre.toUpperCase()} · ${A.oaci}`, { t: A.nombre.length > 36 ? 16 : 20, w: 700, c: 'disp', f: '#fff' })}
+      ${txt(24, 54, 'Carta de aproximación por instrumentos', { t: 15, f: '#c9d3ea' })}
+      ${txt(976, 50, carta.procedimiento, { t: carta.procedimiento.length > 20 ? 26 : carta.procedimiento.length > 14 ? 30 : 38, a: 'end', w: 700, c: 'disp', f: '#f2c35a' })}`;
+    const cajas = [...carta.frecuencias.map((f) => ({ n: f.nombre, v: f.mhz, u: f.ancho || 1 })), { n: 'Elevación AD', v: A.elevPies + ' ft', u: 1 }];
+    const unidades = cajas.reduce((s, c) => s + c.u, 0), uw = (976 - (cajas.length - 1) * 8) / unidades;
+    let xc = 12;
+    for (const c of cajas) {
+      const w = c.u * uw + (c.u - 1) * 8;
+      // Tamaño que quepa en un renglón (22, 18 o 15 px); si no cabe, renglones a 13 px.
+      const cabe = [22, 18, 15].find((tt) => c.v.length * tt * 0.6 <= w - 24);
+      const lineas = cabe ? [c.v] : renglones(c.v, Math.floor((w - 24) / (13 * 0.6)));
+      const t = cabe || 13;
+      h += `<rect x="${f1(xc)}" y="78" width="${f1(w)}" height="54" rx="6" fill="none" stroke="var(--c-reticula)" stroke-width="1.5"/>${txt(xc + 12, 96, c.n.toUpperCase(), { t: 12, c: 'tenue', w: 600 })}`;
+      h += lineas.slice(0, 2).map((l, i) => txt(xc + 12, lineas.length > 1 ? 112 + i * 15 : 121, l, { t, c: 'mono', w: 600 })).join('');
+      xc += w + 8;
+    }
+    h += `<rect class="marco" x="4" y="2" width="992" height="134" rx="8"/></g>`;
+
+    // --- Notas, frustrada y falla de comunicación ---
+    let y = LY.yN + 26;
+    h += `<g data-capa="notas"><rect class="marco" x="4" y="${LY.yN}" width="992" height="${LY.hN}" rx="8"/>${txt(20, y, 'APROXIMACIÓN FRUSTRADA', { t: 13, w: 700, f: 'var(--c-frustrada)' })}`;
+    y += 22; h += LY.fr.map((r, i) => txt(20, y + i * 20, r, { t: 16 })).join(''); y += LY.fr.length * 20 + 8;
+    h += LY.notas.map((r, i) => txt(20, y + i * 20, r, { t: 15, w: 600 })).join(''); y += LY.notas.length * 20 + 10;
+    if (LY.falla.length) h += LY.falla.map((r, i) => txt(20, y + i * 19, r, { t: 14, f: 'var(--c-tenue)' })).join('');
+    h += `</g>`;
+
+    // --- Vista en planta ---
+    h += `<rect x="4" y="${LY.yP - 4}" width="992" height="${LY.hP + 8}" rx="8" fill="none" stroke="var(--c-reticula)" stroke-width="1.5"/><g clip-path="url(#clipPlanta)">`;
+    // Relieve y cotas
+    h += `<g data-capa="relieve">${G.relieve.map((r) => { const [x, yy] = P(r); return `<circle cx="${f1(x)}" cy="${f1(yy)}" r="${f1((r.radioNM || 5) * 0.85 * PL.esc)}" fill="url(#relG)"/><path d="M${f1(x)} ${f1(yy - 9)}l7 12h-14z" fill="var(--c-tinta)"/>${txt(x, yy + 24, r.nombre.toUpperCase(), { t: 13, a: 'middle', w: 700 })}${txt(x, yy + 41, r.elevPies, { t: 14, a: 'middle', c: 'mono' })}`; }).join('')}
+      ${G.cotas.map((c) => { const [x, yy] = P(c); return `<circle cx="${f1(x)}" cy="${f1(yy)}" r="2.5" fill="var(--c-tinta)"/>${txt(x + 6, yy + 4, c.elevPies, { t: 13, c: 'mono' })}`; }).join('')}</g>`;
+    // Base: anillo DME y pista
+    const [vx, vy] = P({ x: 0, y: 0 });
+    const [ax0, ay0] = P(C.posAyuda(carta, carta.vista.anilloCentro)); // centro del anillo DME
+    const [lx0, ly0] = P(C.posAyuda(carta, carta.vista.limiteCentro)); // centro del límite del viraje
+    h += `<g data-capa="base">`;
+    if (carta.vista.anilloDME) h += `<circle cx="${f1(ax0)}" cy="${f1(ay0)}" r="${f1(carta.vista.anilloDME * PL.esc)}" fill="none" stroke="var(--c-tenue)" stroke-dasharray="3 5"/>${txt(ax0 + carta.vista.anilloDME * PL.esc * 0.72, ay0 - carta.vista.anilloDME * PL.esc * 0.72, 'DME ' + carta.vista.anilloDME, { t: 12, c: 'tenue', rot: 45 })}`;
+    const [t1x, t1y] = P(G.thr), [t3x, t3y] = P(G.fin);
+    h += `<line x1="${f1(t1x)}" y1="${f1(t1y)}" x2="${f1(t3x)}" y2="${f1(t3y)}" stroke="var(--c-pista)" stroke-width="${PL.esc > 30 ? 9 : 7}"/></g>`;
+    // Obstáculos
+    h += `<g data-capa="obstaculos">${G.obstaculos.map((o) => { const [x, yy] = P(o); const nom = /^Obst/.test(o.nombre) ? '' : (o.corto || o.nombre), iz = o.lado === 'izq', ox = iz ? x - 9 : x + 9, an = iz ? 'end' : 'start'; return `<path d="M${f1(x - 6)} ${f1(yy + 5)}l6 -13l6 13" fill="none" stroke="var(--c-tinta)" stroke-width="1.6"/><circle cx="${f1(x)}" cy="${f1(yy + 2)}" r="1.6" fill="var(--c-tinta)"/>${nom ? txt(ox, yy - 4, nom, { t: 11, c: 'tenue', a: an }) : ''}${txt(ox, yy + (nom ? 10 : 5), o.elevPies, { t: 12, c: 'mono', a: an })}`; }).join('')}</g>`;
+
+    // Etiquetas de los puntos: del lado contrario al centro del procedimiento.
+    const todos = [...G.ruta.flatMap((r) => r.pts), ...G.frustrada];
+    const centro = { x: todos.reduce((s, p) => s + p.x, 0) / todos.length, y: todos.reduce((s, p) => s + p.y, 0) / todos.length };
+    const etiquetaPunto = (id) => {
+      const pf = carta.puntos[id], q = G.pos[id];
+      const [x, yy] = P(q);
+      let dx, dy, a;
+      if (pf.rot) ({ dx, dy, a } = pf.rot);
+      else { const u = C.unitario(centro, q); dx = u.x * 16 + (u.x >= 0 ? 6 : -6); dy = -u.y * 16; a = u.x >= 0 ? 'start' : 'end'; }
+      let s = simbolo(pf.simbolo, x, yy) + txt(x + dx, yy + dy, pf.etiqueta, { t: 15, w: 700, a });
+      if (pf.altPies && pf.simbolo !== 'escalon' && pf.simbolo !== 'vor') s += altitudFijo(x + dx, yy + dy + 18, pf.altPies, pf.altTipo, a);
+      if (pf.velMax) s += txt(x + dx, yy + dy + (pf.altPies ? 34 : 17), `máx. ${pf.velMax} kt`, { t: 12, c: 'tenue', a });
+      return s;
+    };
+
+    // Entrada: tramos que no son de la final, ruta alterna, esperas y límite del viraje.
+    h += `<g data-capa="entrada">`;
+    if (carta.vista.limiteViraje) h += `<circle cx="${f1(lx0)}" cy="${f1(ly0)}" r="${f1(carta.vista.limiteViraje * PL.esc)}" fill="none" stroke="var(--c-oro)" stroke-dasharray="2 6" stroke-width="2"/>${txt(lx0 - carta.vista.limiteViraje * PL.esc * 0.97, ly0 - carta.vista.limiteViraje * PL.esc * 0.25, `límite del viraje: ${carta.vista.limiteViraje} NM`, { t: 13, f: 'var(--c-oro)', w: 700, rot: -76 })}`;
+    for (const e of G.esperas.filter((e) => e.id !== carta.vista.recuadroEspera)) {
+      const xs = e.ovalo.map((q) => P(q));
+      const xmax = Math.max(...xs.map((q) => q[0])), ymed = xs.reduce((s, q) => s + q[1], 0) / xs.length;
+      const ymin = Math.min(...xs.map((q) => q[1])), xmed = xs.reduce((s2, q) => s2 + q[0], 0) / xs.length;
+      const rot = `espera ${tres(e.acercamiento)}° · ${e.altPies}`;
+      h += `<path d="${linea(xs)}" fill="none" stroke="var(--c-ruta)" stroke-width="2"/>${e.rotuloArriba ? txt(xmed, ymin - 8, rot, { t: 13, w: 600, a: 'middle' }) : txt(xmax + 8, ymed + 4, rot, { t: 13, w: 600 })}`;
+    }
+    for (const r of G.ruta.filter((r) => (r.tramo.capa || 'entrada') === 'entrada')) {
+      const pts = r.pts.map(P);
+      h += `<path d="${linea(pts)}" stroke="var(--c-ruta)" stroke-width="3" fill="none" marker-end="url(#fl)"/>`;
+      if (r.tramo.rotulo && r.pts.length === 2) { const m = medio(r.pts[0], r.pts[1], r.tramo.rotuloT || 0.5), [mx, my] = P(m); h += txt(mx + 10, my + (r.tramo.rotuloDy || -6), r.tramo.rotulo, { t: 15, w: 700, rot: anguloPx(r.pts[0], r.pts[1]), f: 'var(--c-ruta)' }); }
+    }
+    for (const r of G.alterna) {
+      h += `<path d="${linea(r.pts.map(P))}" stroke="var(--c-ruta)" stroke-width="2.5" fill="none" marker-end="url(#fl)"/>`;
+      if (r.tramo.rotulo) { const [mx, my] = P(medio(r.pts[0], r.pts[1])); h += txt(mx + 10, my - 6, r.tramo.rotulo, { t: 14, w: 700, rot: anguloPx(r.pts[0], r.pts[1]), f: 'var(--c-ruta)' }); }
+    }
+    Object.keys(carta.puntos).filter((id) => capaDe[id] === 'entrada' && carta.puntos[id].simbolo !== 'vor').forEach((id) => { h += etiquetaPunto(id); });
+    h += `</g>`;
+
+    // Final: tramos de la final, recta final y, si es ILS, el localizador.
+    const F = carta.final, desde = G.pos[F.desde], hacia = F.tipo === 'VOR' ? G.pos[F.hacia] : G.thr;
+    h += `<g data-capa="final">`;
+    if (F.tipo === 'ILS') {
+      // Pluma del localizador: cuña angosta desde el umbral hacia afuera.
+      const u = G.dirFinal, pr = { x: u.y, y: -u.x }, L = 9, Wd = 0.45;
+      const fin = { x: G.thr.x - u.x * L, y: G.thr.y - u.y * L };
+      const a = { x: fin.x + pr.x * Wd, y: fin.y + pr.y * Wd }, b = { x: fin.x - pr.x * Wd, y: fin.y - pr.y * Wd };
+      h += `<path d="${linea([P(G.thr), P(a), P(fin)])}Z" fill="var(--c-final)" fill-opacity=".14" stroke="var(--c-final)" stroke-width="1"/><path d="${linea([P(G.thr), P(b), P(fin)])}Z" fill="none" stroke="var(--c-final)" stroke-width="1"/>`;
+      const loc = carta.radioayudas.find((r) => /LOC/.test(r.tipo));
+      if (loc) { const lc = F.locCaja || { a: 2, p: 4.2 }, m = { x: G.thr.x - u.x * lc.a + pr.x * lc.p, y: G.thr.y - u.y * lc.a + pr.y * lc.p }, [lx, ly] = P(m); h += `<rect x="${f1(lx - 70)}" y="${f1(ly - 16)}" width="140" height="42" rx="5" fill="var(--c-papel)" stroke="var(--c-final)" stroke-width="1.2"/>${txt(lx, ly + 1, `LOC ${loc.id} ${loc.mhz}`, { t: 13, a: 'middle', w: 700, c: 'mono' })}${txt(lx, ly + 18, `curso ${tres(F.cursoMag)}°`, { t: 12, a: 'middle' })}`; }
+    }
+    for (const r of G.ruta.filter((r) => r.tramo.capa === 'final')) {
+      h += `<path d="${linea(r.pts.map(P))}" stroke="var(--c-final)" stroke-width="3.5" fill="none" marker-end="url(#flF)"/>`;
+      if (r.tramo.rotulo) { const [mx, my] = P(medio(r.pts[0], r.pts[1])); h += r.tramo.rotuloLado === 'der' ? txt(mx + 8, my + 24, r.tramo.rotulo, { t: 16, w: 700 }) : txt(mx - 12, my + 4, r.tramo.rotulo, { t: 16, w: 700, a: 'end' }); }
+    }
+    h += `<path d="${linea([P(desde), P(medio(desde, hacia, 0.55))])}" stroke="var(--c-final)" stroke-width="3.5" marker-end="url(#flF)"/><path d="${linea([P(medio(desde, hacia, 0.5)), P(hacia)])}" stroke="var(--c-final)" stroke-width="3.5"/>`;
+    Object.keys(carta.puntos).filter((id) => capaDe[id] === 'final').forEach((id) => { h += etiquetaPunto(id); });
+    if (!F.sinRotuloMapt && (F.mapt === 'THR' || carta.puntos[F.mapt].simbolo === 'vor')) { const [mx, my] = P(F.mapt === 'THR' ? G.thr : G.pos[F.mapt]); h += F.mapt === 'THR' ? txt(mx + 6, my + 34, `MAPt RW${carta.pista.designador}`, { t: 15, w: 700 }) : txt(mx + 14, my - 22, 'MAPt', { t: 15, w: 700 }); }
+    h += `</g>`;
+
+    // Frustrada
+    h += `<g data-capa="frustrada">`;
+    let fr = G.frustrada;
+    if (carta.vista.frustradaHastaNM) { const u = C.unitario(fr[0], fr[1]); fr = [fr[0], { x: fr[0].x + u.x * carta.vista.frustradaHastaNM, y: fr[0].y + u.y * carta.vista.frustradaHastaNM }]; }
+    for (let i = 1; i < fr.length; i++) {
+      h += `<path d="${linea([P(fr[i - 1]), P(fr[i])])}" stroke="var(--c-frustrada)" stroke-width="2.5" stroke-dasharray="8 6" fill="none" marker-end="url(#flM)"/>`;
+      // Rumbo publicado si la carta lo da en `rotulos`; si no, calculado de las coordenadas.
+      const pub = carta.frustradaRuta.rotulos && carta.frustradaRuta.rotulos[i - 1];
+      const curso = pub ? pub.replace('°', '') : tres(C.rumboDe(fr[i - 1], fr[i]) - carta.varMagEste), [mx, my] = P(medio(fr[i - 1], fr[i]));
+      const destino = carta.frustradaRuta.puntos[i - 1], ilustrativo = destino && carta.puntos[destino] && carta.puntos[destino].noPIA;
+      if (C.dist(fr[i - 1], fr[i]) > 2 && !carta.vista.frustradaHastaNM && !ilustrativo) h += txt(mx + 10, my - 6, `${curso}°`, { t: 14, w: 700, f: 'var(--c-frustrada)' });
+    }
+    Object.keys(carta.puntos).filter((id) => capaDe[id] === 'frustrada' && !carta.vista.frustradaHastaNM).forEach((id) => { h += etiquetaPunto(id); });
+    if (carta.vista.frustradaHastaNM) { const m = medio(fr[0], fr[1], 0.62), [mx, my] = P(m); h += txt(mx + 12, my, `Frustrada ${tres(C.rumboDe(fr[0], fr[1]) - carta.varMagEste)}°`, { t: 15, w: 700, f: 'var(--c-frustrada)' }) + txt(mx + 12, my + 18, `≥${carta.puntos[carta.frustradaRuta.puntos[0]].altPies} en ${carta.puntos[carta.frustradaRuta.puntos[0]].nombre}`, { t: 14, f: 'var(--c-frustrada)' }); }
+    h += `</g>`;
+
+    // Radioayuda principal (con rosa magnética) y su recuadro de datos
+    const [ax, ay] = P(V);
+    const rosa = [];
+    for (let g = 0; g < 360; g += 30) { const r1 = g % 90 ? 34 : 30, a = (g + carta.varMagEste) * Math.PI / 180; rosa.push(`M${f1(ax + 40 * Math.sin(a))} ${f1(ay - 40 * Math.cos(a))}L${f1(ax + r1 * Math.sin(a))} ${f1(ay - r1 * Math.cos(a))}`); }
+    const cj = V.caja || { dx: -250, dy: 12 }, bx = ax + cj.dx, by = ay + cj.dy;
+    h += `<g data-capa="ayuda"><circle cx="${f1(ax)}" cy="${f1(ay)}" r="40" fill="none" stroke="var(--c-tinta)" stroke-width="1.2"/><path d="${rosa.join('')}" stroke="var(--c-tinta)" stroke-width="1.2"/>
+      <path d="M${ax - 10} ${ay}l5 -9h10l5 9l-5 9h-10z" fill="var(--c-papel)" stroke="var(--c-tinta)" stroke-width="2"/><circle cx="${ax}" cy="${ay}" r="2.2" fill="var(--c-tinta)"/>
+      <rect x="${f1(bx)}" y="${f1(by)}" width="190" height="84" rx="6" fill="var(--c-papel)" stroke="var(--c-tinta)" stroke-width="1.5"/>
+      ${txt(bx + 95, by + 22, V.nombre.toUpperCase(), { t: 15, a: 'middle', w: 700 })}${txt(bx + 95, by + 42, `${V.tipo} ${V.mhz}`, { t: 15, a: 'middle', c: 'mono' })}
+      ${txt(bx + 95, by + 60, V.id, { t: 16, a: 'middle', w: 700 })}${txt(bx + 95, by + 77, V.coordTexto, { t: 12, a: 'middle', c: 'mono' })}`;
+    if (carta.puntos[V.id]) { const r0 = carta.puntos[V.id].rot || { dx: -46, dy: -46, a: 'end' }; h += txt(ax + r0.dx, ay + r0.dy, carta.puntos[V.id].etiqueta, { t: 16, a: r0.a, w: 700 }); }
+    for (const r of G.radioayudas.filter((r) => !r.principal && /^VOR/.test(r.tipo))) {
+      const [rx, ry] = P(r);
+      h += `<path d="M${f1(rx - 9)} ${f1(ry)}l4.5 -8h9l4.5 8l-4.5 8h-9z" fill="var(--c-papel)" stroke="var(--c-tinta)" stroke-width="2"/><circle cx="${f1(rx)}" cy="${f1(ry)}" r="2" fill="var(--c-tinta)"/>`;
+      const cj2 = r.caja || { dx: 24, dy: 18 };
+      h += `<rect x="${f1(rx + cj2.dx)}" y="${f1(ry + cj2.dy)}" width="150" height="58" rx="6" fill="var(--c-papel)" stroke="var(--c-tinta)" stroke-width="1.3"/>${txt(rx + cj2.dx + 75, ry + cj2.dy + 19, r.nombre.toUpperCase(), { t: 13, a: 'middle', w: 700 })}${txt(rx + cj2.dx + 75, ry + cj2.dy + 36, `${r.tipo} ${r.mhz}`, { t: 13, a: 'middle', c: 'mono' })}${txt(rx + cj2.dx + 75, ry + cj2.dy + 52, r.id, { t: 14, a: 'middle', w: 700 })}`;
+    }
+    h += `</g></g>`; // fin del recorte de la planta
+
+    // Leyenda, escala y norte
+    h += `<g data-capa="base">${txt(24, LY.yP + 24, 'Altitudes y alturas en ft · distancias en NM', { t: 13, c: 'tenue' })}${txt(24, LY.yP + 42, `Rumbos magnéticos · VAR ${carta.varTexto}`, { t: 13, c: 'tenue' })}
+      <g transform="translate(24 ${LY.yP + LY.hP - 30})"><line x1="0" y1="0" x2="${f1(5 * PL.esc)}" y2="0" stroke="var(--c-tinta)" stroke-width="2"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--c-tinta)"/><line x1="${f1(5 * PL.esc)}" y1="-5" x2="${f1(5 * PL.esc)}" y2="5" stroke="var(--c-tinta)"/>${txt(5 * PL.esc / 2, -10, '5 NM', { t: 12, a: 'middle' })}</g>
+      <g transform="translate(${f1(24 + 5 * PL.esc + 40)} ${LY.yP + LY.hP - 40})"><path d="M0 -22L7 4L0 -2L-7 4z" fill="var(--c-tinta)"/>${txt(0, 20, 'N', { t: 13, a: 'middle', w: 700 })}</g></g>`;
+    // MSA: una línea por límite de sector y la altitud a la mitad de cada sector
+    const mx = 880, my = carta.vista.msaEsquina === 'abajo' ? LY.yP + LY.hP - 128 : LY.yP + 98, mr = 70;
+    h += `<g data-capa="msa"><rect x="${mx - 92}" y="${my - 92}" width="184" height="210" rx="8" fill="var(--c-papel)" stroke="var(--c-tinta)" stroke-width="1.2"/><circle cx="${mx}" cy="${my}" r="${mr}" fill="none" stroke="var(--c-tinta)" stroke-width="1.5"/>
+      ${carta.msa.sectores.length === 1 ? txt(mx, my + 7, carta.msa.sectores[0].altPies, { t: 20, a: 'middle', w: 700, c: 'mono' }) : ''}
+      ${carta.msa.sectores.length === 1 ? '' : carta.msa.sectores.map((s) => { const a = s.de * Math.PI / 180; return `<line x1="${mx}" y1="${my}" x2="${f1(mx + mr * Math.sin(a))}" y2="${f1(my - mr * Math.cos(a))}" stroke="var(--c-tinta)" stroke-width="1.2"/>${txt(mx + (mr + 13) * Math.sin(a), my - (mr + 13) * Math.cos(a) + 4, tres(s.de) + '°', { t: 11, a: 'middle', c: 'tenue' })}`; }).join('')}
+      ${carta.msa.sectores.length === 1 ? '' : carta.msa.sectores.map((s) => { const mid = ((s.de + ((s.a - s.de + 360) % 360) / 2) % 360) * Math.PI / 180; return txt(mx + 40 * Math.sin(mid), my - 40 * Math.cos(mid) + 6, s.altPies, { t: 16, a: 'middle', w: 700, c: 'mono' }); }).join('')}
+      ${txt(mx, my + 92, `MSA ${carta.msa.radioNM} NM · ${carta.msa.centro}`, { t: 13, a: 'middle', w: 700 })}</g>`;
+    // Espera de la frustrada en recuadro "no a escala" (cuando la carta lo pide)
+    if (carta.vista.recuadroEspera) {
+      const e = G.esperas.find((x) => x.id === carta.vista.recuadroEspera), ix = 734, iy = LY.yP + LY.hP - 190;
+      const fijo = carta.puntos[e.fijo];
+      h += `<g data-capa="frustrada"><rect x="${ix}" y="${iy}" width="250" height="178" rx="8" fill="var(--c-papel)" stroke="var(--c-frustrada)" stroke-width="1.5"/>
+        ${txt(ix + 12, iy + 22, 'ESPERA DE LA FRUSTRADA', { t: 12, w: 700, f: 'var(--c-frustrada)' })}${txt(ix + 12, iy + 38, 'no a escala', { t: 11, c: 'tenue' })}
+        <path d="M${ix + 70} ${iy + 62}v70a28 28 0 0 0 56 0v-70a28 28 0 0 0 -56 0z" fill="none" stroke="var(--c-frustrada)" stroke-width="2.5"/>
+        <path d="M${ix + 70} ${iy + 112}v-14" stroke="var(--c-frustrada)" stroke-width="2.5" marker-end="url(#flM)"/><path d="M${ix + 126} ${iy + 82}v14" stroke="var(--c-frustrada)" stroke-width="2.5" marker-end="url(#flM)"/>
+        <circle cx="${ix + 70}" cy="${iy + 62}" r="4.5" fill="var(--c-papel)" stroke="var(--c-frustrada)" stroke-width="2"/>
+        ${txt(ix + 62, iy + 64, fijo.nombre, { t: 13, a: 'end', w: 700 })}${txt(ix + 62, iy + 120, tres(e.acercamiento) + '°', { t: 13, a: 'end' })}${txt(ix + 134, iy + 100, tres(e.acercamiento + 180) + '°', { t: 13 })}
+        ${txt(ix + 134, iy + 140, e.rotulo || '', { t: 13 })}${txt(ix + 62, iy + 140, e.altPies, { t: 13, a: 'end', c: 'mono', w: 600 })}
+        ${txt(ix + 12, iy + 170, `Virajes a la ${e.virajes}`, { t: 12, c: 'tenue' })}</g>`;
+    }
+    h += `<g data-capa="planta"><rect class="marco" x="4" y="${LY.yP - 4}" width="992" height="${LY.hP + 8}" rx="8"/></g>`;
+
+    // --- Perfil ---
+    h += dibujarPerfil();
+    // --- Mínimos y tablas ---
+    h += dibujarMinimos();
+    h += txt(500, LY.total - 10, `${carta.fuente.carta} · ${carta.fuente.airac} · Dibujo AIrborne · NO APTO PARA NAVEGACIÓN`, { t: 12, a: 'middle', c: 'tenue' });
+
+    // Avión (se mueve en «Vuélala»)
+    h += `<g id="avPlanta" style="display:none"><circle r="11" fill="var(--c-oro)" stroke="#0b1630" stroke-width="2"/><path d="M0 -8L5 6L0 3L-5 6z" fill="#0b1630"/></g><circle id="avPerfil" r="7" fill="var(--c-oro)" stroke="#0b1630" stroke-width="2" style="display:none"/>`;
+    svg.innerHTML = h;
+  }
+
+  function dibujarPerfil() {
+    const pf = carta.perfil, F = carta.final, dec = F.decision;
+    const thrX = pf.umbralX != null ? pf.umbralX : C.xPerfil(carta, G, G.thr);
+    const xDesde = C.xPerfil(carta, G, G.pos[F.desde]), altDesde = carta.puntos[F.desde].altPies;
+    // Escalera de altitudes mínimas y la parte final (gradiente o senda) hasta la decisión.
+    const esc = [];
+    pf.escalones.forEach(([a, b, alt], i) => { if (i === 0) esc.push([PX(a), PY(alt)]); else esc.push([PX(a), PY(alt)]); esc.push([PX(b), PY(alt)]); });
+    let xDec, xFinDec;
+    if (F.tipo === 'VOR') {
+      xDec = xDesde - (altDesde - dec.altPies) / C.piesPorNM(F.gradiente);
+      xFinDec = C.xPerfil(carta, G, G.pos[F.hacia]);
+      esc.push([PX(xDesde), PY(altDesde)], [PX(xDec), PY(dec.altPies)], [PX(xFinDec), PY(dec.altPies)]);
+    } else {
+      const tan = Math.tan(F.gpGrados * Math.PI / 180);
+      xDec = thrX + (dec.altPies - carta.pista.elevThrPies - F.tchPies) / (C.PIES_POR_NM * tan);
+      xFinDec = xDec;
+      esc.push([PX(xDesde), PY(altDesde)], [PX(xDec), PY(dec.altPies)]);
+    }
+    const tray = trayAt.puntos.filter((p) => /^(Intermedia|Final|Pista)/.test(p.fase)).map((p) => [C.xPerfil(carta, G, p), p.alt]).filter(([x]) => x <= pf.x0 && x >= pf.x1);
+    let h = `<g data-capa="perfil"><rect class="marco" x="4" y="${LY.yF}" width="992" height="${LY.hF}" rx="8"/>
+      ${txt(20, LY.yF + 26, 'PERFIL', { t: 13, w: 700 })}${txt(84, LY.yF + 26, `alturas (entre paréntesis) sobre ${carta.refAlturas.nombre} · ${carta.refAlturas.elevPies} ft · eje: ${pf.ejeTexto}`, { t: 13, c: 'tenue' })}
+      <rect x="860" y="${LY.yF + 10}" width="120" height="26" rx="4" fill="none" stroke="var(--c-tinta)"/>${txt(920, LY.yF + 29, `TA ${carta.altitudTransicion}`, { t: 14, a: 'middle', w: 700, c: 'mono' })}
+      <path d="${linea(esc)} L${f1(esc[esc.length - 1][0])} ${f1(PY(pf.alt0))} L${f1(esc[0][0])} ${f1(PY(pf.alt0))}z" fill="url(#rayas)" opacity=".7"/>
+      ${txt((esc[0][0] + PX(xDesde)) / 2, PY(pf.alt0) - 14, 'Debajo de las altitudes mínimas, no', { t: 14, a: 'middle', f: 'var(--bad)', w: 600 })}
+      <path d="${linea(esc)}" fill="none" stroke="var(--c-tinta)" stroke-width="2"/>
+      <path d="${linea(tray.map(([x, a]) => [PX(x), PY(a)]))}" fill="none" stroke="var(--c-oro)" stroke-width="3.5" stroke-linecap="round"/>
+      <line x1="${f1(PX(thrX))}" y1="${f1(PY(carta.pista.elevThrPies))}" x2="${f1(PX(pf.finPistaX != null ? pf.finPistaX : C.xPerfil(carta, G, G.fin)))}" y2="${f1(PY(carta.pista.elevThrPies))}" stroke="var(--c-pista)" stroke-width="7"/>
+      <path d="${linea([[PX(xFinDec), PY(dec.altPies)], [PX(xFinDec - 1.3), PY(dec.altPies + 900)]])}" stroke="var(--c-frustrada)" stroke-width="2.5" stroke-dasharray="7 5" marker-end="url(#flM)" fill="none"/>`;
+    for (const v of pf.verticales) h += `<line x1="${f1(PX(v.x))}" y1="${f1(PF.t + 18)}" x2="${f1(PX(v.x))}" y2="${f1(PY(pf.alt0))}" stroke="var(--c-tenue)" stroke-dasharray="4 4"/>${txt(PX(v.x) + (v.dx || 0), PF.t + 12 + (v.fila === 2 ? 15 : 0), v.texto, { t: 13, a: v.a || 'middle', w: v.fuerte ? 700 : 600 })}`;
+    for (const e of pf.etiquetas) {
+      const yy = e.abajo ? PY(e.alt) + 26 : (e.arriba ? PY(e.alt) - 8 : PY(e.alt) + 20);
+      h += txt(PX(e.x), yy, e.texto, { t: 15, a: e.izq ? 'start' : 'middle', c: e.izq ? '' : 'mono', w: e.fuerte ? 700 : 600, f: e.oro ? 'var(--c-oro)' : '' });
+    }
+    return h + `</g>`;
+  }
+
+  function dibujarMinimos() {
+    const y0 = LY.yM, tb = carta.tablaDescenso, ad = carta.altitudSegunDistancia, mi = carta.minimos;
+    const cw = 74, tx = 170;
+    const celda = (x, y, s, o = {}) => txt(x, y, s, { t: 14, a: 'middle', c: 'mono', ...o });
+    let h = `<g data-capa="minimos"><rect class="marco" x="4" y="${y0}" width="992" height="${LY.hM}" rx="8"/>
+      ${txt(20, y0 + 26, tb.titulo, { t: 13, w: 700 })}
+      ${txt(20, y0 + 52, 'GS (kt)', { t: 13, c: 'tenue' })}${txt(20, y0 + 74, 'ft/min', { t: 13, c: 'tenue' })}${txt(20, y0 + 96, tb.filaTiempo, { t: 13, c: 'tenue' })}
+      ${tb.filas.map((t, i) => celda(tx + i * cw, y0 + 52, t.gs, { w: 600 }) + celda(tx + i * cw, y0 + 74, t.ftMin) + celda(tx + i * cw, y0 + 96, t.tiempo)).join('')}
+      <line x1="700" y1="${y0 + 12}" x2="700" y2="${y0 + 108}" stroke="var(--c-reticula)"/>
+      ${txt(716, y0 + 26, ad.titulo, { t: 13, w: 700 })}
+      ${ad.filas.map((a, i) => txt(716, y0 + 48 + i * (ad.filas.length > 3 ? 16 : 20), `${a.nm} NM → ${a.altPies} (${a.alturaPies})`, { t: ad.filas.length > 3 ? 13 : 15, c: 'mono' })).join('')}
+      ${ad.nota ? txt(716, y0 + 106, ad.nota, { t: 12, c: 'tenue' }) : ''}
+      <line x1="12" y1="${y0 + 116}" x2="988" y2="${y0 + 116}" stroke="var(--c-reticula)"/>`;
+    const n = mi.columnas.length, x0c = 100, w = (988 - x0c) / n, t = n > 3 ? 13 : 17;
+    h += txt(20, y0 + 146, 'CAT', { t: 14, w: 700 });
+    mi.columnas.forEach((c, i) => {
+      const cx = x0c + w * i + w / 2;
+      h += txt(cx, y0 + 140, c.titulo, { t: n > 3 ? 12 : 15, a: 'middle', w: 700 }) + txt(cx, y0 + 158, c.valor, { t: n > 3 ? 13 : 15, a: 'middle', c: 'mono', w: 700 });
+      if (i) h += `<line x1="${f1(x0c + w * i)}" y1="${y0 + 126}" x2="${f1(x0c + w * i)}" y2="${y0 + LY.hM - 8}" stroke="var(--c-reticula)"/>`;
+    });
+    mi.filas.forEach((f, r) => {
+      const yy = y0 + 170 + r * 44;
+      h += `<line x1="12" y1="${yy}" x2="988" y2="${yy}" stroke="var(--c-reticula)"/>${txt(20, yy + 29, f.cat, { t: 16, w: 700 })}`;
+      f.celdas.forEach((c, i) => { h += txt(x0c + w * i + w / 2, yy + 29, c, { t, a: 'middle', c: 'mono' }); });
+    });
+    return h + `</g>`;
+  }
+
+  // ---------------------------------------------------------------
+  // Enfoque: acerca la carta a un bloque animando el viewBox
+  // ---------------------------------------------------------------
+  const NOMBRE_ZONA = { todo: 'Carta completa', encabezado: 'Encabezado', notas: 'Notas y frustrada', planta: 'Vista en planta', perfil: 'Perfil', minimos: 'Mínimos' };
+  let vbActual = [0, 0, 1000, 1600], animVB = 0, zonaActual = 'todo';
+  function enfocar(zona, inmediato) {
+    zonaActual = zona;
+    const destino = LY.zonas[zona] || LY.zonas.todo, desde = vbActual.slice(), t0 = performance.now(), dur = (reducido || inmediato) ? 0 : 450;
+    $('zonaTxt').textContent = NOMBRE_ZONA[zona];
+    cancelAnimationFrame(animVB);
+    const paso = (t) => {
+      const k = dur ? Math.min(1, (t - t0) / dur) : 1, e = 1 - Math.pow(1 - k, 3);
+      vbActual = desde.map((v, i) => v + (destino[i] - v) * e);
+      svg.setAttribute('viewBox', vbActual.map(f1).join(' '));
+      if (k < 1) animVB = requestAnimationFrame(paso);
+    };
+    if (dur) animVB = requestAnimationFrame(paso); else paso(t0);
+  }
+  const DE_PLANTA = ['ayuda', 'msa', 'relieve', 'entrada', 'final', 'frustrada', 'obstaculos'];
+  function resaltar(capas) {
+    const todas = capas.includes('todo');
+    svg.classList.toggle('enfoque', !todas);
+    svg.querySelectorAll('[data-capa]').forEach((g) => g.classList.toggle('activa', todas || capas.includes(g.dataset.capa) || (g.dataset.capa === 'planta' && capas.some((c) => DE_PLANTA.includes(c)))));
+  }
+
+  // ---------------------------------------------------------------
+  // 3. Lección
+  // ---------------------------------------------------------------
+  let resp = {}, paso = 0;
+  const semilla = (i, j) => 31 * (i + 1) + 7 * (j + 1);
+  const claveResp = () => 'air-cartas-resp-' + carta.id;
+  function aciertos() {
+    let n = 0;
+    carta.pasos.forEach((p, i) => p.preguntas.forEach((q, j) => { const r = resp[i + ':' + j]; if (r != null && C.revolver(q, semilla(i, j)).ok === r) n++; }));
+    return n;
+  }
+
+  // ---------------------------------------------------------------------------
+  // Diagrama de la espera: el circuito con el acercamiento hacia arriba, los tres
+  // sectores de entrada (paralela 110°, lágrima 70°, directa 180°), la flecha de
+  // llegada y la trayectoria de la entrada que corresponde (la misma que vuela el 3D).
+  // ---------------------------------------------------------------------------
+  // e: entrada calculada; esp y previo opcionales (por omisión, la espera publicada de la frustrada).
+  function svgEspera(e, espDada, previoDado, nota) {
+    const FR = carta.frustradaRuta, esp = espDada || G.esperas.find((x) => x.id === FR.espera);
+    const fijo = esp.punto, u = C.dir(esp.acercamiento + G.varE);
+    const sg = esp.virajes === 'izquierda' ? -1 : 1;
+    // Coordenadas locales: «a» a lo largo del acercamiento (arriba +), «c» a la derecha del acercamiento.
+    const loc = (q) => { const dx = q.x - fijo.x, dy = q.y - fijo.y; return { c: dx * u.y - dy * u.x, a: dx * u.x + dy * u.y }; };
+    const pts = e.tramos.flatMap((t) => t.puntos).map(loc);
+    const previo = previoDado || (FR.puntos.length > 1 ? G.pos[FR.puntos[FR.puntos.length - 2]] : G.thr);
+    const L = esp.tramoNM || 2, dl = C.unitario(fijo, previo), lejos = Math.min(C.dist(fijo, previo), L + 2.5);
+    const ini = loc({ x: fijo.x + dl.x * lejos, y: fijo.y + dl.y * lejos });
+    const todos = [...pts, ini, { c: 0, a: 0.8 }];
+    const minC = Math.min(...todos.map((p) => p.c)), maxC = Math.max(...todos.map((p) => p.c));
+    const minA = Math.min(...todos.map((p) => p.a)), maxA = Math.max(...todos.map((p) => p.a));
+    const W = 420, H = 330, m = 34;
+    const k = Math.min((W - 2 * m) / (maxC - minC || 1), (H - 2 * m - 20) / (maxA - minA || 1));
+    const X = (p) => m + (p.c - minC) * k + ((W - 2 * m) - (maxC - minC) * k) / 2;
+    const Y = (p) => m + 10 + (maxA - p.a) * k;
+    const f = (n) => n.toFixed(1);
+    const fx = X({ c: 0, a: 0 }), fy = Y({ c: 0, a: 0 });
+    // Sectores: marcación desde el fijo medida desde el acercamiento, en el sentido de la espera.
+    const R = Math.max(W, H);
+    const punta = (b) => { const r = (b * Math.PI) / 180; return [fx + sg * Math.sin(r) * R, fy - Math.cos(r) * R]; };
+    const cuña = (b0, b1, color, op) => {
+      const pasosA = 24, ps = [];
+      for (let i = 0; i <= pasosA; i++) ps.push(punta(b0 + ((b1 - b0) * i) / pasosA));
+      return `<path d="M${f(fx)} ${f(fy)} ${ps.map(([x, y]) => `L${f(x)} ${f(y)}`).join(' ')} Z" fill="${color}" opacity="${op}"/>`;
+    };
+    const sect = { paralela: [0, 110, '#3b82f6'], lagrima: [110, 180, '#f59e0b'], directa: [180, 360, '#10b981'] };
+    const NOM = { paralela: 'PARALELA', lagrima: 'LÁGRIMA', directa: 'DIRECTA' };
+    const uid = 'dE' + (svgEspera.n = (svgEspera.n || 0) + 1);
+    let h = `<svg class="diag-espera" viewBox="0 0 ${W} ${H}" role="img" aria-label="Diagrama de la espera ${esc(e.nombre)} con entrada ${esc(NOM[e.tipo].toLowerCase())}">`;
+    h += `<defs><clipPath id="${uid}c"><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="11"/></clipPath>
+      <marker id="${uid}f" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#0b1630"/></marker>
+      <marker id="${uid}o" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#c8102e"/></marker></defs><g clip-path="url(#${uid}c)">`;
+    for (const [t, [b0, b1, c]] of Object.entries(sect)) h += cuña(b0, b1, c, t === e.tipo ? 0.2 : 0.06);
+    // Líneas de los sectores: el curso de acercamiento extendido y la línea de 70°.
+    const [ax, ay] = punta(0), [bx, by] = punta(180), [cx1, cy1] = punta(110), [cx2, cy2] = punta(290);
+    h += `<line x1="${f(ax)}" y1="${f(ay)}" x2="${f(bx)}" y2="${f(by)}" stroke="#0b1630" stroke-width="1" stroke-dasharray="5 5" opacity=".45"/>`;
+    h += `<line x1="${f(cx1)}" y1="${f(cy1)}" x2="${f(cx2)}" y2="${f(cy2)}" stroke="#0b1630" stroke-width="1" stroke-dasharray="5 5" opacity=".45"/>`;
+    // Rótulos de los sectores, a media cuña.
+    for (const [t, [b0, b1, c]] of Object.entries(sect)) {
+      const bm = (b0 + b1) / 2, r = (bm * Math.PI) / 180, d = 0.33 * Math.min(W, H);
+      const lx = Math.max(44, Math.min(W - 44, fx + sg * Math.sin(r) * d)), ly = Math.max(20, Math.min(H - 12, fy - Math.cos(r) * d));
+      h += `<text x="${f(lx)}" y="${f(ly)}" text-anchor="middle" font-family="Barlow Condensed,sans-serif" font-weight="700" font-size="${t === e.tipo ? 15 : 12}" fill="${c}" opacity="${t === e.tipo ? 1 : 0.75}">${NOM[t]} ${b1 - b0}°</text>`;
+    }
+    // Circuito de la espera (gris) y entrada (rojo), con la flecha de llegada.
+    const ov = esp.ovalo.map(loc);
+    h += `<path d="${ov.map((p, i) => (i ? 'L' : 'M') + f(X(p)) + ' ' + f(Y(p))).join(' ')}" fill="none" stroke="#0b1630" stroke-width="2.4" opacity=".55"/>`;
+    h += `<line x1="${f(X(ini))}" y1="${f(Y(ini))}" x2="${f(fx)}" y2="${f(fy)}" stroke="#0b1630" stroke-width="2.4" marker-end="url(#${uid}f)"/>`;
+    const ent = e.tramos.slice(0, -1).flatMap((t) => t.puntos).map(loc);
+    h += `<path d="${ent.map((p, i) => (i ? 'L' : 'M') + f(X(p)) + ' ' + f(Y(p))).join(' ')}" fill="none" stroke="#c8102e" stroke-width="3" stroke-linejoin="round" marker-end="url(#${uid}o)"/>`;
+    h += `<path d="M${f(fx)} ${f(fy - 8)} L${f(fx + 7)} ${f(fy + 5)} L${f(fx - 7)} ${f(fy + 5)} Z" fill="#0b1630"/>`;
+    h += `<text x="${f(fx + 10 * -sg)}" y="${f(fy - 10)}" text-anchor="${sg > 0 ? 'end' : 'start'}" font-family="Barlow,sans-serif" font-weight="700" font-size="13" fill="#0b1630">${esc(e.nombre)}</text>`;
+    h += `<text x="${f(X(ini))}" y="${f(Y(ini) + (ini.a > 0 ? -8 : 16))}" text-anchor="middle" font-family="JetBrains Mono,monospace" font-size="12" fill="#0b1630">llegas ${String(Math.round(e.rumboLlegadaMag) || 360).padStart(3, '0')}°</text>`;
+    h += `</g><rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="11" fill="none" stroke="#cfd6e2"/></svg>`;
+    h += `<p class="diag-pie">${nota ? esc(nota) + ' · ' : ''}Acercamiento ${String(esp.acercamiento).padStart(3, '0')}° hacia arriba, virajes a la ${esp.virajes} · en rojo, la entrada ${esc(NOM[e.tipo].toLowerCase())}${espDada ? '' : ' que vuela el avión en 3D'} · en gris, el circuito</p>`;
+    return h;
+  }
+
+  function pintarPaso(inmediato) {
+    const p = carta.pasos[paso];
+    $('puntos').innerHTML = carta.pasos.map((x, i) => {
+      const hecho = x.preguntas.every((_, j) => resp[i + ':' + j] != null);
+      return `<button class="punto${hecho ? ' hecho' : ''}" role="listitem" type="button" data-i="${i}" ${i === paso ? 'aria-current="step"' : ''} aria-label="Paso ${i + 1}: ${esc(x.titulo)}">${i + 1}</button>`;
+    }).join('');
+    $('pasoNum').textContent = `Paso ${paso + 1} de ${carta.pasos.length}`;
+    $('pasoTit').textContent = p.titulo;
+    let t = p.texto.map((s) => `<p>${s}</p>`).join('');
+    if (p.diagramaEspera) t += svgEspera(p.entrada);
+    // Esperas asignadas por el ATC: cada diagrama aparece al contestar su pregunta (para no dar la respuesta antes).
+    if (p.escenarios) p.escenarios.forEach((x, j) => { if (resp[paso + ':' + j] != null) t += svgEspera(x.entrada, x.esp, x.previo, `Caso ${j + 1} (hipotético)`); });
+    if (p.briefing) t += `<table class="brief">${carta.briefing.map(([k, v]) => `<tr><th>${esc(k)}</th><td>${esc(v)}</td></tr>`).join('')}</table>`;
+    $('pasoTxt').innerHTML = t;
+    $('pasoPregs').innerHTML = p.preguntas.map((q, j) => {
+      const r = C.revolver(q, semilla(paso, j)), elegido = resp[paso + ':' + j];
+      const ops = r.opciones.map((o, k) => {
+        let cls = '';
+        if (elegido != null) cls = k === r.ok ? ' bien' : (k === elegido ? ' malo' : '');
+        return `<button class="op${cls}" type="button" data-j="${j}" data-k="${k}" ${elegido != null ? 'aria-disabled="true"' : ''}>${esc(o)}</button>`;
+      }).join('');
+      const fb = elegido != null ? `<p class="fb ${elegido === r.ok ? 'bien' : 'malo'}"><b>${elegido === r.ok ? 'Correcto.' : 'No exactamente.'}</b> ${esc(q.e)}</p>` : '';
+      return `<div class="preg"><h4>${esc(q.p)}</h4><div class="ops">${ops}</div>${fb}</div>`;
+    }).join('');
+    $('btnAnt').disabled = paso === 0;
+    $('btnSig').textContent = paso === carta.pasos.length - 1 ? 'Vuélala en 3D ›' : 'Siguiente ›';
+    const contestadas = Object.keys(resp).length;
+    $('marcador').textContent = contestadas ? `${aciertos()} de ${contestadas} bien` : '';
+    resaltar(p.capas);
+    enfocar(p.zona, inmediato);
+  }
+  $('pasoPregs').addEventListener('click', (e) => {
+    const b = e.target.closest('.op'); if (!b) return;
+    const key = paso + ':' + b.dataset.j; if (resp[key] != null) return;
+    resp[key] = Number(b.dataset.k);
+    try { localStorage.setItem(claveResp(), JSON.stringify(resp)); } catch (_) {}
+    pintarPaso();
+  });
+  $('puntos').addEventListener('click', (e) => { const b = e.target.closest('.punto'); if (b) { paso = Number(b.dataset.i); pintarPaso(); } });
+  $('btnAnt').onclick = () => { if (paso > 0) { paso--; pintarPaso(); } };
+  $('btnSig').onclick = () => { if (paso < carta.pasos.length - 1) { paso++; pintarPaso(); } else document.querySelector('.vuelo').scrollIntoView({ behavior: reducido ? 'auto' : 'smooth' }); };
+  $('btnCompleta').onclick = () => { resaltar(['todo']); enfocar('todo'); };
+  $('btnPaso').onclick = () => { resaltar(carta.pasos[paso].capas); enfocar(carta.pasos[paso].zona); };
+  // ---- Zoom de la carta: pellizco con dos dedos, arrastre con un dedo, botones y doble toque ----
+  const aCarta = (cxp, cyp) => { const pt = svg.createSVGPoint(); pt.x = cxp; pt.y = cyp; return pt.matrixTransform(svg.getScreenCTM().inverse()); };
+  function ponerVB(vb) {
+    const T = LY.zonas.todo, w = Math.max(160, Math.min(T[2], vb[2])), h = vb[3] * (w / vb[2]);
+    const x = Math.max(-40, Math.min(T[2] - w + 40, vb[0])), y = Math.max(-40, Math.min(T[3] - h + 40, vb[1]));
+    vbActual = [x, y, w, h]; svg.setAttribute('viewBox', vbActual.map(f1).join(' '));
+  }
+  function zoomCarta(f, px, py) {
+    cancelAnimationFrame(animVB);
+    const [x, y, w, h] = vbActual; px = px ?? x + w / 2; py = py ?? y + h / 2;
+    ponerVB([px - (px - x) * f, py - (py - y) * f, w * f, h * f]);
+    $('zonaTxt').textContent = 'Zoom libre';
+  }
+  $('cMas').onclick = () => zoomCarta(0.75); $('cMenos').onclick = () => zoomCarta(1 / 0.75);
+  svg.addEventListener('dblclick', (e) => { const q = aCarta(e.clientX, e.clientY); zoomCarta(0.5, q.x, q.y); });
+  const dedosC = new Map(); let gestoC = null, arrastro = false;
+  svg.addEventListener('pointerdown', (e) => {
+    dedosC.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dedosC.size === 2) { const [a, b] = [...dedosC.values()]; gestoC = { d0: Math.hypot(a.x - b.x, a.y - b.y), vb0: vbActual.slice(), m: aCarta((a.x + b.x) / 2, (a.y + b.y) / 2) }; }
+    else if (dedosC.size === 1) { gestoC = { x: e.clientX, y: e.clientY, vb0: vbActual.slice(), un: true }; arrastro = false; }
+  });
+  svg.addEventListener('pointermove', (e) => {
+    if (!dedosC.has(e.pointerId) || !gestoC) return;
+    dedosC.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (dedosC.size >= 2 && !gestoC.un) {
+      const [a, b] = [...dedosC.values()], f = gestoC.d0 / Math.max(10, Math.hypot(a.x - b.x, a.y - b.y)), [x, y, w, h] = gestoC.vb0;
+      ponerVB([gestoC.m.x - (gestoC.m.x - x) * f, gestoC.m.y - (gestoC.m.y - y) * f, w * f, h * f]); arrastro = true; $('zonaTxt').textContent = 'Zoom libre';
+    } else if (gestoC.un && e.pointerType !== 'mouse' || (gestoC.un && e.buttons === 1)) {
+      // Un dedo: mover de lado (y en computadora, arrastrar en cualquier dirección).
+      const k = gestoC.vb0[2] / svg.clientWidth, dx = e.clientX - gestoC.x, dy = e.pointerType === 'mouse' ? e.clientY - gestoC.y : 0;
+      if (Math.abs(dx) + Math.abs(dy) < 5) return;
+      arrastro = true; cancelAnimationFrame(animVB);
+      ponerVB([gestoC.vb0[0] - dx * k, gestoC.vb0[1] - dy * k, gestoC.vb0[2], gestoC.vb0[3]]);
+    }
+  });
+  const soltarC = (e) => { dedosC.delete(e.pointerId); if (dedosC.size === 0) gestoC = null; else if (dedosC.size === 1) { const [p] = dedosC.values(); gestoC = { x: p.x, y: p.y, vb0: vbActual.slice(), un: true }; } };
+  svg.addEventListener('pointerup', soltarC); svg.addEventListener('pointercancel', soltarC);
+  svg.addEventListener('wheel', (e) => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const q = aCarta(e.clientX, e.clientY); zoomCarta(e.deltaY > 0 ? 1.15 : 0.87, q.x, q.y); }, { passive: false });
+  svg.addEventListener('click', (e) => {
+    if (arrastro) { arrastro = false; return; }
+    if (zonaActual !== 'todo') return;
+    const pt = svg.createSVGPoint(); pt.x = e.clientX; pt.y = e.clientY;
+    const y = pt.matrixTransform(svg.getScreenCTM().inverse()).y;
+    const z = Object.entries(LY.zonas).find(([k, v]) => k !== 'todo' && y >= v[1] && y <= v[1] + v[3]);
+    if (z) enfocar(z[0]);
+  });
+
+  // ---------------------------------------------------------------
+  // 4. Vuélala en 3D (canvas 2D con proyección propia: no requiere WebGL)
+  // ---------------------------------------------------------------
+  const cv = $('escena'), cx = cv.getContext('2d');
+  // Exageración vertical: multiplica TODAS las alturas (trayectoria, terreno y edificios) para
+  // que el descenso se vea. Con ×1 (real) bajar 2600 ft en 10 NM se ve casi plano.
+  let EXAG = 2;
+  let SUELO = 0;
+  const Z = (alt) => (alt - SUELO) / C.PIES_POR_NM * EXAG;
+  const vuelo = { tray: [], s: 0, jugando: false, preguntar: true, decidido: null, ult: 0, decisionS: 0 };
+  // dist: órbita libre · atras: detrás del avión · lado: vista lateral · arriba: desde arriba (NM).
+  let CAM0 = null;
+  const cam = { modo: 'orbita' };
+  let relieve = 'silueta';     // silueta, semisolido, solido u oculto
+  let colorTerreno = 'relativo';
+  let W = 0, H = 0, dpr = 1, B = null, FOC = 1, LIM3 = null;
+
+  function tamano() {
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = cv.clientWidth; H = Math.round(Math.min(620, Math.max(340, W * 0.58)));
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.height = H + 'px';
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function base(pos, obj) {
+    let f = { x: obj.x - pos.x, y: obj.y - pos.y, z: obj.z - pos.z }; const lf = Math.hypot(f.x, f.y, f.z); f = { x: f.x / lf, y: f.y / lf, z: f.z / lf };
+    let r = { x: f.y, y: -f.x, z: 0 }; const lr = Math.hypot(r.x, r.y) || 1; r = { x: r.x / lr, y: r.y / lr, z: 0 };
+    const u = { x: r.y * f.z - r.z * f.y, y: r.z * f.x - r.x * f.z, z: r.x * f.y - r.y * f.x };
+    return { pos, f, r, u };
+  }
+  function proyectar(x, y, z) {
+    const d = { x: x - B.pos.x, y: y - B.pos.y, z: z - B.pos.z };
+    const zc = d.x * B.f.x + d.y * B.f.y + d.z * B.f.z;
+    if (zc < 0.2) return null;
+    const xc = d.x * B.r.x + d.y * B.r.y + d.z * B.r.z, yc = d.x * B.u.x + d.y * B.u.y + d.z * B.u.z;
+    return [W / 2 + (xc / zc) * FOC, H / 2 - (yc / zc) * FOC, zc];
+  }
+  const dirV = (rumbo) => ({ x: Math.sin(rumbo * Math.PI / 180), y: Math.cos(rumbo * Math.PI / 180) });
+  function idx(s) { const t = vuelo.tray; let lo = 0, hi = t.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (t[m].s <= s) lo = m; else hi = m - 1; } return lo; }
+  function ponerCamara() {
+    FOC = Math.min(W, H) * 1.1;
+    const p = vuelo.tray[idx(vuelo.s)];
+    const h = dirV(p.rumbo), az = Z(p.alt);
+    if (cam.modo === 'persecucion') {
+      B = base({ x: p.x - h.x * cam.atras, y: p.y - h.y * cam.atras, z: az + cam.atras * 0.37 }, { x: p.x + h.x * 3, y: p.y + h.y * 3, z: az - 0.6 });
+      FOC = Math.min(W, H) * 0.85; return;
+    }
+    if (cam.modo === 'lateral') {
+      // Corte transversal en vivo: la cámara va al costado del avión, del lado contrario al
+      // relieve (para que las montañas queden al fondo y no tapen la aproximación).
+      let perp = { x: h.y, y: -h.x };
+      if (G.relieve.length) { const rc = { x: G.relieve.reduce((s, r) => s + r.x, 0) / G.relieve.length - p.x, y: G.relieve.reduce((s, r) => s + r.y, 0) / G.relieve.length - p.y }; if (perp.x * rc.x + perp.y * rc.y > 0) perp = { x: -perp.x, y: -perp.y }; }
+      B = base({ x: p.x + perp.x * cam.lado, y: p.y + perp.y * cam.lado, z: az + 0.15 }, { x: p.x, y: p.y, z: az * 0.6 }); return;
+    }
+    if (cam.modo === 'arriba') {
+      const c = cam.seguir ? { x: p.x, y: p.y, z: 0 } : { x: (LIM3.x0 + LIM3.x1) / 2, y: (LIM3.y0 + LIM3.y1) / 2, z: 0 };
+      B = base({ x: c.x - 0.01, y: c.y - cam.arriba * 0.12, z: cam.arriba }, c); return;
+    }
+    const c = cam.seguir ? { x: p.x, y: p.y, z: az } : cam.centro;
+    B = base({ x: c.x + cam.dist * Math.cos(cam.pitch) * Math.cos(cam.yaw), y: c.y + cam.dist * Math.cos(cam.pitch) * Math.sin(cam.yaw), z: c.z + cam.dist * Math.sin(cam.pitch) }, c);
+  }
+  // Polilíneas y polígonos 3D recortados contra el plano cercano de la cámara.
+  const CERCA = 0.2;
+  function aCamara(p) { const d = { x: p[0] - B.pos.x, y: p[1] - B.pos.y, z: p[2] - B.pos.z }; return { x: d.x * B.r.x + d.y * B.r.y + d.z * B.r.z, y: d.x * B.u.x + d.y * B.u.y + d.z * B.u.z, z: d.x * B.f.x + d.y * B.f.y + d.z * B.f.z }; }
+  const aPantalla = (c) => [W / 2 + (c.x / c.z) * FOC, H / 2 - (c.y / c.z) * FOC];
+  const corte = (a, b) => { const t = (CERCA - a.z) / (b.z - a.z); return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, z: CERCA }; };
+  function poli(pts, cerrar) {
+    const c = pts.map(aCamara);
+    if (c.every((v) => v.z < CERCA)) return false;
+    cx.beginPath();
+    if (cerrar) {
+      const out = [];
+      for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length], ain = a.z >= CERCA, bin = b.z >= CERCA; if (ain) out.push(a); if (ain !== bin) out.push(corte(a, b)); }
+      if (out.length < 3) return false;
+      out.forEach((v, i) => { const q = aPantalla(v); i ? cx.lineTo(q[0], q[1]) : cx.moveTo(q[0], q[1]); });
+      cx.closePath(); return true;
+    }
+    let pluma = false, alguno = false;
+    for (let i = 0; i < c.length - 1; i++) {
+      let a = c[i], b = c[i + 1];
+      if (a.z < CERCA && b.z < CERCA) { pluma = false; continue; }
+      if (a.z < CERCA) { a = corte(a, b); pluma = false; }
+      if (b.z < CERCA) b = corte(a, b);
+      const qa = aPantalla(a), qb = aPantalla(b);
+      if (!pluma) cx.moveTo(qa[0], qa[1]);
+      cx.lineTo(qb[0], qb[1]); pluma = c[i + 1].z >= CERCA; alguno = true;
+    }
+    return alguno;
+  }
+  function etiqueta(x, y, z, s, color) {
+    const q = proyectar(x, y, z); if (!q) return;
+    cx.font = '600 11px "IBM Plex Mono", monospace'; const w = cx.measureText(s).width + 10;
+    cx.fillStyle = 'rgba(11,22,48,.82)'; cx.fillRect(q[0] - w / 2, q[1] - 22, w, 16);
+    cx.fillStyle = color || '#fff'; cx.textAlign = 'center'; cx.fillText(s, q[0], q[1] - 10);
+  }
+  // Color del terreno y los edificios.
+  // 'relativo' (estilo TAWS): rojo si está a menos de 100 ft debajo del avión o más arriba;
+  // ámbar entre 100 y 1000 ft debajo; verde más abajo (en los equipos reales suele verse negro).
+  // 'elevacion': degradado fijo por altura: bajo verde, medio ámbar, alto rojo.
+  const VERDE = [58, 166, 74], AMBAR = [242, 181, 28], ROJO = [229, 50, 45];
+  const mezcla = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  let CIMA_MAX = 0;
+  function colorCapa(alt, altAvion) {
+    if (colorTerreno === 'relativo') { const debajo = altAvion - alt; return debajo < 100 ? ROJO : debajo < 1000 ? AMBAR : VERDE; }
+    const t = Math.max(0, Math.min(1, (alt - SUELO) / Math.max(1, CIMA_MAX - SUELO)));
+    return t < 0.5 ? mezcla(VERDE, AMBAR, t / 0.5) : mezcla(AMBAR, ROJO, (t - 0.5) / 0.5);
+  }
+  const ALFA = { silueta: 0.05, semisolido: 0.38, solido: 0.92 };
+  function volcan(v, altAvion) {
+    if (relieve === 'oculto') { etiqueta(v.x, v.y, 0, `▲ ${v.nombre} ${v.elevPies}`); return; }
+    const alfa = ALFA[relieve], R0 = v.radioNM || 5, cima = v.elevPies, pasos = Math.ceil((cima - SUELO) / 250);
+    for (let k = 0; k <= pasos; k++) {
+      const alt = Math.min(cima, SUELO + k * 250), fr = (alt - SUELO) / (cima - SUELO), r = R0 * Math.pow(1 - fr, 0.85) + 0.15;
+      const anillo = []; for (let a = 0; a < 36; a++) { const t = a / 36 * Math.PI * 2; anillo.push([v.x + r * Math.sin(t), v.y + r * Math.cos(t), Z(alt)]); }
+      if (!poli(anillo, true)) continue;
+      const [cr, cg, cb] = colorCapa(alt, altAvion);
+      cx.fillStyle = `rgba(${cr},${cg},${cb},${alfa})`; cx.fill();
+      if (k % 4 === 0 || (relieve === 'silueta' && k === 0)) { cx.strokeStyle = `rgba(${cr},${cg},${cb},${relieve === 'silueta' ? 0.85 : 0.5})`; cx.lineWidth = relieve === 'silueta' ? 1.3 : 0.8; cx.stroke(); }
+    }
+    etiqueta(v.x, v.y, Z(v.elevPies) + 0.4, `${v.nombre} ${v.elevPies}`);
+  }
+  // Edificios y obstáculos: barra vertical con el color de su altura respecto al avión.
+  function obstaculo(o, altAvion, conNombre) {
+    if (!poli([[o.x, o.y, 0], [o.x, o.y, Z(o.elevPies)]])) return;
+    const [r, g, b] = colorCapa(o.elevPies, altAvion);
+    cx.strokeStyle = `rgb(${r},${g},${b})`; cx.lineWidth = 4; cx.stroke();
+    if (conNombre) etiqueta(o.x, o.y, Z(o.elevPies), `${o.nombre ? o.nombre + ' ' : ''}${o.elevPies}`);
+  }
+  function leyendaTerreno() {
+    if (relieve === 'oculto' || (!G.relieve.length && !G.obstaculos.length)) return;
+    const titulo = colorTerreno === 'relativo' ? 'Terreno y obstáculos respecto a tu altitud' : 'Terreno por elevación';
+    const filas = colorTerreno === 'relativo'
+      ? [[ROJO, 'A menos de 100 ft debajo o arriba de ti'], [AMBAR, 'De 100 a 1000 ft debajo de ti'], [VERDE, 'Más de 1000 ft debajo de ti']]
+      : [[ROJO, 'Alto'], [AMBAR, 'Medio'], [VERDE, 'Bajo']];
+    cx.font = '700 12px Barlow, sans-serif'; const anchoT = cx.measureText(titulo).width + 20;
+    cx.font = '500 12px Barlow, sans-serif'; const ancho = Math.max(anchoT, ...filas.map((f) => cx.measureText(f[1]).width + 40));
+    const x0 = W - ancho - 12, y0 = 12;
+    cx.fillStyle = 'rgba(11,22,48,.78)'; cx.fillRect(x0, y0, ancho, 18 * filas.length + 26);
+    cx.fillStyle = '#f2c35a'; cx.textAlign = 'left'; cx.font = '700 12px Barlow, sans-serif'; cx.fillText(titulo, x0 + 10, y0 + 16);
+    cx.font = '500 12px Barlow, sans-serif';
+    filas.forEach(([c, t], i) => { const yy = y0 + 34 + i * 18; cx.fillStyle = `rgb(${c})`; cx.fillRect(x0 + 10, yy - 9, 12, 10); cx.fillStyle = '#fff'; cx.fillText(t, x0 + 28, yy); });
+  }
+  function dibujar3D() {
+    if (!W || !vuelo.tray.length) return;
+    ponerCamara();
+    const oscuro = (matchMedia('(prefers-color-scheme: dark)').matches && document.documentElement.dataset.theme !== 'light') || document.documentElement.dataset.theme === 'dark';
+    const cielo = cx.createLinearGradient(0, 0, 0, H);
+    cielo.addColorStop(0, oscuro ? '#050b18' : '#cfe0f5'); cielo.addColorStop(1, oscuro ? '#13234a' : '#eef3fa');
+    cx.fillStyle = cielo; cx.fillRect(0, 0, W, H);
+    // Suelo en mosaicos de 2 NM (se pinta aunque parte quede detrás de la cámara).
+    const gx0 = Math.floor(LIM3.x0 - 8), gx1 = Math.ceil(LIM3.x1 + 8), gy0 = Math.floor(LIM3.y0 - 8), gy1 = Math.ceil(LIM3.y1 + 8);
+    cx.fillStyle = oscuro ? '#0c1530' : '#f4efe4'; cx.strokeStyle = cx.fillStyle; cx.lineWidth = 1;
+    for (let x = gx0; x < gx1; x += 2) for (let y = gy0; y < gy1; y += 2) if (poli([[x, y, 0], [x + 2, y, 0], [x + 2, y + 2, 0], [x, y + 2, 0]], true)) { cx.fill(); cx.stroke(); }
+    cx.strokeStyle = oscuro ? 'rgba(159,180,230,.12)' : 'rgba(11,22,48,.08)';
+    for (let x = gx0; x <= gx1; x += 4) for (let k = gy0; k < gy1; k += 2) if (poli([[x, k, 0], [x, k + 2, 0]])) cx.stroke();
+    for (let y = gy0; y <= gy1; y += 4) for (let k = gx0; k < gx1; k += 2) if (poli([[k, y, 0], [k + 2, y, 0]])) cx.stroke();
+    const anillo = (r, c) => { c = c || { x: 0, y: 0 }; const a = []; for (let i = 0; i <= 72; i++) { const t = i / 72 * Math.PI * 2; a.push([c.x + r * Math.sin(t), c.y + r * Math.cos(t), 0]); } return a; };
+    cx.setLineDash([4, 6]);
+    if (carta.vista.anilloDME) { cx.strokeStyle = oscuro ? 'rgba(232,237,246,.45)' : 'rgba(11,22,48,.45)'; if (poli(anillo(carta.vista.anilloDME, C.posAyuda(carta, carta.vista.anilloCentro)))) cx.stroke(); }
+    if (carta.vista.limiteViraje) { cx.strokeStyle = 'rgba(200,146,26,.8)'; if (poli(anillo(carta.vista.limiteViraje, C.posAyuda(carta, carta.vista.limiteCentro)))) cx.stroke(); }
+    cx.setLineDash([]);
+    // La carta en el suelo: la ruta y las esperas.
+    const sombra = (pts, colr, w) => { if (poli(pts.map((p) => [p.x, p.y, 0]))) { cx.strokeStyle = colr; cx.lineWidth = w; cx.stroke(); } };
+    sombra(vuelo.tray, oscuro ? 'rgba(159,180,230,.55)' : 'rgba(27,47,107,.45)', 2);
+    G.esperas.forEach((e) => sombra(e.ovalo, 'rgba(154,107,14,.45)', 1.5));
+    // Pista
+    const pr = { x: G.dirFinal.y * 0.03, y: -G.dirFinal.x * 0.03 }, a = G.thr, b = G.fin;
+    if (poli([[a.x - pr.x, a.y - pr.y, 0], [a.x + pr.x, a.y + pr.y, 0], [b.x + pr.x, b.y + pr.y, 0], [b.x - pr.x, b.y - pr.y, 0]], true)) { cx.fillStyle = oscuro ? '#e8edf6' : '#0b1630'; cx.fill(); cx.strokeStyle = cx.fillStyle; cx.lineWidth = 3; cx.stroke(); }
+    // Relieve: lo que está más lejos que la ruta se pinta antes, lo cercano después.
+    const altAv = vuelo.tray[idx(vuelo.s)].alt;
+    const centroRuta = proyectar((LIM3.x0 + LIM3.x1) / 2, (LIM3.y0 + LIM3.y1) / 2, Z(altAv)), profRuta = centroRuta ? centroRuta[2] : 0;
+    const vols = G.relieve.map((v) => ({ v, p: proyectar(v.x, v.y, 0) })).filter((o) => o.p).sort((m, n) => n.p[2] - m.p[2]);
+    vols.filter((o) => o.p[2] > profRuta).forEach((o) => volcan(o.v, altAv));
+    // Edificios, obstáculos y cotas
+    const cercaNombre = cam.modo !== 'orbita' || cam.dist < 18 || cam.seguir;
+    G.obstaculos.forEach((o) => obstaculo(o, altAv, cercaNombre));
+    G.cotas.forEach((o) => obstaculo(o, altAv, cercaNombre));
+    // Cortina: del camino al suelo, para "ver" la altitud.
+    const t = vuelo.tray, iA = idx(vuelo.s);
+    cx.lineWidth = 1;
+    for (let i = 0; i < t.length; i += 6) {
+      const p = t[i]; if (!poli([[p.x, p.y, 0], [p.x, p.y, Z(p.alt)]])) continue;
+      cx.strokeStyle = i <= iA ? 'rgba(242,195,90,.45)' : (oscuro ? 'rgba(159,180,230,.18)' : 'rgba(27,47,107,.16)'); cx.stroke();
+    }
+    if (poli(t.slice(iA).map((p) => [p.x, p.y, Z(p.alt)]))) { cx.strokeStyle = oscuro ? '#9fb4e6' : '#1b2f6b'; cx.lineWidth = 2.5; cx.stroke(); }
+    if (iA > 0 && poli(t.slice(0, iA + 1).map((p) => [p.x, p.y, Z(p.alt)]))) { cx.strokeStyle = '#f2c35a'; cx.lineWidth = 4; cx.stroke(); }
+    // Postes de los fijos con su altitud publicada (sin tapar al avión).
+    const av = t[iA];
+    (carta.etiquetas3D || []).forEach((id) => {
+      const f = carta.puntos[id], p = G.pos[id]; if (!f.altPies) return;
+      if (poli([[p.x, p.y, 0], [p.x, p.y, Z(f.altPies)]])) { cx.strokeStyle = 'rgba(11,22,48,.55)'; cx.lineWidth = 1.5; cx.stroke(); }
+      if (vuelo.s === 0 || C.dist(av, p) > 1.5) etiqueta(p.x, p.y, Z(f.altPies), `${f.etiqueta} · ${f.altPies}`);
+    });
+    vols.filter((o) => o.p[2] <= profRuta).forEach((o) => volcan(o.v, altAv));
+    // Avión
+    const q = proyectar(av.x, av.y, Z(av.alt));
+    if (q) {
+      const h = dirV(av.rumbo), q2 = proyectar(av.x + h.x * 0.6, av.y + h.y * 0.6, Z(av.alt));
+      const ang = q2 ? Math.atan2(q2[1] - q[1], q2[0] - q[0]) : 0, s = Math.max(9, Math.min(22, 260 / q[2]));
+      cx.save(); cx.translate(q[0], q[1]); cx.rotate(ang);
+      cx.beginPath(); cx.moveTo(s, 0); cx.lineTo(-s * 0.7, s * 0.65); cx.lineTo(-s * 0.35, 0); cx.lineTo(-s * 0.7, -s * 0.65); cx.closePath();
+      cx.fillStyle = '#f2c35a'; cx.fill(); cx.strokeStyle = '#0b1630'; cx.lineWidth = 2; cx.stroke(); cx.restore();
+    }
+    leyendaTerreno();
+    cx.fillStyle = oscuro ? 'rgba(232,237,246,.7)' : 'rgba(11,22,48,.65)'; cx.font = '500 12px Barlow, sans-serif'; cx.textAlign = 'right';
+    cx.fillText(`${EXAG === 1 ? 'Alturas reales' : 'Alturas ×' + EXAG + ' para que se note el descenso'} · trayectoria ilustrativa entre fijos`, W - 12, H - 12);
+    hud(av); moverAvionCarta(av);
+  }
+  function hud(p) {
+    const ref = carta.refAlturas;
+    const rumboM = Math.round(((p.rumbo - carta.varMagEste) % 360 + 360) % 360) || 360;
+    const fase = (!vuelo.decidido && vuelo.preguntar && vuelo.s >= vuelo.decisionS) ? `En la ${carta.final.decision.tipo}: ¿ves la pista?` : p.fase;
+    $('hud').innerHTML = `<b>${esc(fase)}</b><span>${esc(carta.dme.etiqueta || 'DME ' + carta.dme.id)} ${C.lecturaDME(G, p).toFixed(1)} NM</span><span>Altitud ${Math.round(p.alt / 10) * 10} ft</span><span>Altura s/${esc(ref.nombre)} ${Math.max(0, Math.round((p.alt - ref.elevPies) / 10) * 10)} ft</span><span>Rumbo ${String(rumboM).padStart(3, '0')}° mag</span>`;
+  }
+  function moverAvionCarta(p) {
+    const ap = $('avPlanta'), af = $('avPerfil'); if (!ap) return;
+    const mostrar = vuelo.s > 0;
+    ap.style.display = mostrar ? '' : 'none';
+    const [x, y] = P(p); ap.setAttribute('transform', `translate(${f1(x)} ${f1(y)}) rotate(${f1(p.rumbo)})`);
+    const xp = C.xPerfil(carta, G, p);
+    const enPerfil = mostrar && xp <= carta.perfil.x0 && xp >= carta.perfil.x1 && /^(Intermedia|Final|Pista|En la)/.test(p.fase);
+    af.style.display = enPerfil ? '' : 'none';
+    if (enPerfil) { af.setAttribute('cx', f1(PX(xp))); af.setAttribute('cy', f1(PY(p.alt))); }
+  }
+
+  // ---------------------------------------------------------------------------
+  // Avisos de voz: «Approaching minimums» 100 ft antes y «Minimums» en la DA o MDA,
+  // y en el aterrizaje la altura sobre la pista: 100, 50, 40, 30, 20 y 10.
+  // La voz es la de Munser (fundador de AIrborne Academy), grabada para la app y
+  // procesada con un toque de bocina de cabina. No usa grabaciones de ningún fabricante.
+  // Se reproduce con Web Audio (baja latencia); el audio se «desbloquea» con el primer
+  // toque en «Volar», que es lo que exigen iPhone y Android para reproducir sonido.
+  // ---------------------------------------------------------------------------
+  const AVISOS = ['aprox_minimos', 'minimos', '100', '50', '40', '30', '20', '10'];
+  // En la app los archivos están en audio/avisos/; en la vista previa vienen incrustados.
+  const urlAviso = (id) => (window.AIR_AVISOS && window.AIR_AVISOS[id]) || `audio/avisos/${id}.mp3`;
+  const avisosVoz = { activo: true, ctx: null, buf: {}, cargando: null };
+  try { avisosVoz.activo = localStorage.getItem('air-cartas-voz') !== '0'; } catch (e) { /* almacenamiento no disponible */ }
+  // Crea el contexto de audio y descarga los 8 avisos (se llama dentro de un toque del usuario).
+  function prepararAudio() {
+    if (avisosVoz.cargando) { if (avisosVoz.ctx && avisosVoz.ctx.state === 'suspended') avisosVoz.ctx.resume(); return avisosVoz.cargando; }
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) { avisosVoz.cargando = Promise.resolve(); return avisosVoz.cargando; }
+    avisosVoz.ctx = new AC();
+    // Sonido mudo de un instante: termina de desbloquear el audio en iOS.
+    try { const b = avisosVoz.ctx.createBuffer(1, 1, 22050), n = avisosVoz.ctx.createBufferSource(); n.buffer = b; n.connect(avisosVoz.ctx.destination); n.start(0); } catch (e) { /* sin audio */ }
+    avisosVoz.cargando = Promise.all(AVISOS.map((id) => fetch(urlAviso(id)).then((r) => r.arrayBuffer())
+      .then((ab) => new Promise((ok, mal) => avisosVoz.ctx.decodeAudioData(ab, ok, mal)))
+      .then((b) => { avisosVoz.buf[id] = b; }).catch(() => { /* si un archivo falla, queda el aviso visual */ })));
+    return avisosVoz.cargando;
+  }
+  let fuenteActual = null;
+  function decir(id) {
+    if (!avisosVoz.activo || !avisosVoz.ctx || !avisosVoz.buf[id]) return;
+    try {
+      if (fuenteActual) { try { fuenteActual.stop(); } catch (e) { /* ya terminó */ } }
+      const n = avisosVoz.ctx.createBufferSource(); n.buffer = avisosVoz.buf[id];
+      n.connect(avisosVoz.ctx.destination); n.start(0); fuenteActual = n;
+    } catch (e) { /* sin audio: queda el aviso visual */ }
+  }
+  function mostrarAviso(texto, aprox) {
+    const a = $('avisoMin');
+    a.textContent = texto; a.classList.remove('ver', 'aprox'); void a.offsetWidth; // reinicia la animación
+    a.classList.add('ver'); if (aprox) a.classList.add('aprox');
+    clearTimeout(mostrarAviso.t); mostrarAviso.t = setTimeout(() => a.classList.remove('ver', 'aprox'), aprox ? 2500 : 4000);
+  }
+  // Punto (en NM recorridas) donde el avión cruza 100 ft sobre los mínimos, en la final.
+  function puntoAproxMinimos(tray, decisionS) {
+    const dec = carta.final.decision.altPies;
+    const p = tray.puntos.find((q) => q.s < decisionS && /^(Final|En la)/.test(q.fase) && q.alt <= dec + 100);
+    return p ? p.s : null;
+  }
+  // Puntos donde el aterrizaje cruza 100, 50, 40, 30, 20 y 10 ft sobre el umbral.
+  function puntosAltura(tray) {
+    const elev = carta.pista.elevThrPies, out = [];
+    for (const h of [100, 50, 40, 30, 20, 10]) {
+      // Interpola entre los dos puntos de la trayectoria que rodean esa altura (más preciso que el paso de 0.05 NM).
+      const i = tray.puntos.findIndex((q) => q.s > tray.decisionS - 1 && q.alt - elev <= h);
+      if (i < 1) continue;
+      const a = tray.puntos[i - 1], c = tray.puntos[i], ha = a.alt - elev, hc = c.alt - elev;
+      const f = ha === hc ? 1 : (ha - h) / (ha - hc);
+      out.push({ h, s: a.s + (c.s - a.s) * Math.min(1, Math.max(0, f)) });
+    }
+    return out;
+  }
+  function revisarAvisos(sAntes, sDespues) {
+    const dec = carta.final.decision;
+    if (!vuelo.decidido) {
+      if (vuelo.sAprox != null && sAntes < vuelo.sAprox && sDespues >= vuelo.sAprox) { decir('aprox_minimos'); mostrarAviso('APPROACHING MINIMUMS', true); }
+      if (sAntes < vuelo.decisionS && sDespues >= vuelo.decisionS) { decir('minimos'); mostrarAviso(`MINIMUMS · ${dec.tipo} ${dec.altPies}`); }
+    } else if (vuelo.decidido === 'aterrizaje') {
+      // Toma la altura más baja que se cruzó en este cuadro (a velocidad alta no se enciman).
+      const cruzadas = vuelo.alturas.filter((a) => sAntes < a.s && sDespues >= a.s);
+      if (cruzadas.length) decir(String(cruzadas[cruzadas.length - 1].h));
+    }
+  }
+  const pintarVoz = () => { $('vVoz').setAttribute('aria-pressed', String(avisosVoz.activo)); $('vVoz').textContent = avisosVoz.activo ? '🔊 Avisos de voz' : '🔇 Avisos de voz'; };
+  pintarVoz();
+  $('vVoz').onclick = () => {
+    avisosVoz.activo = !avisosVoz.activo;
+    try { localStorage.setItem('air-cartas-voz', avisosVoz.activo ? '1' : '0'); } catch (e) { /* sin almacenamiento */ }
+    pintarVoz();
+    if (avisosVoz.activo) prepararAudio().then(() => decir('minimos')); // prueba de sonido
+  };
+
+  const GS = 90; // velocidad sobre el suelo de la demostración (kt)
+  function bucle(t) {
+    if (!vuelo.jugando) return;
+    const dt = Math.min(0.1, (t - (vuelo.ult || t)) / 1000); vuelo.ult = t;
+    let s = vuelo.s + GS / 3600 * dt * Number($('vVel').value);
+    // Cerca del suelo, el aterrizaje baja a velocidad real para que se oigan los avisos de altura.
+    if (vuelo.decidido === 'aterrizaje') {
+      const pa = vuelo.tray[idx(vuelo.s)];
+      if (pa.alt - carta.pista.elevThrPies < 150) s = vuelo.s + GS / 3600 * dt * 1.5;
+    }
+    revisarAvisos(vuelo.s, vuelo.decidido ? s : Math.min(s, vuelo.decisionS));
+    if (!vuelo.decidido && vuelo.preguntar && vuelo.s < vuelo.decisionS && s >= vuelo.decisionS) {
+      vuelo.s = vuelo.decisionS; vuelo.jugando = false; $('decision').classList.add('ver'); $('vPlay').textContent = '▶ Volar'; dibujar3D(); return;
+    }
+    const fin = vuelo.tray[vuelo.tray.length - 1].s;
+    if (s >= fin) {
+      s = fin; vuelo.jugando = false; $('vPlay').textContent = '▶ Volar';
+      const FR = carta.frustradaRuta, ultimo = carta.puntos[FR.puntos[FR.puntos.length - 1]];
+      $('vNota').textContent = vuelo.decidido === 'frustrada'
+        ? (FR.espera ? `Fin: completaste una vuelta a la espera de la frustrada a ${FR.altMaxPies} ft. En la vida real, ahora el control te da instrucciones.` : `Fin: llegaste a ${ultimo.nombre}. En la vida real, ahora el control te da instrucciones.`)
+        : `Fin: aterrizaste en la pista ${carta.pista.designador}. Vuelve a empezar y prueba la otra decisión.`;
+    }
+    vuelo.s = s; dibujar3D();
+    if (vuelo.jugando) requestAnimationFrame(bucle);
+  }
+  function jugar() { if (vuelo.jugando) { vuelo.jugando = false; $('vPlay').textContent = '▶ Volar'; return; } if (vuelo.s >= vuelo.tray[vuelo.tray.length - 1].s) reiniciar(); vuelo.jugando = true; vuelo.ult = 0; $('vPlay').textContent = '❚❚ Pausa';
+    if (avisosVoz.activo) prepararAudio(); // se desbloquea con este toque
+    $('vNota').textContent = ''; requestAnimationFrame(bucle); }
+  function reiniciar() {
+    if (cam.modo === 'orbita' && !cam.seguir) { cam.centro = { ...CAM0.centro }; cam.dist = CAM0.dist; }
+    vuelo.jugando = false; vuelo.s = 0; vuelo.decidido = null; vuelo.tray = trayAt.puntos;
+    $('decision').classList.remove('ver'); $('vPlay').textContent = '▶ Volar'; $('vNota').textContent = ''; dibujar3D();
+  }
+  function decidir(tipo) {
+    const F = carta.final;
+    vuelo.decidido = tipo; vuelo.tray = tipo === 'frustrada' ? trayFr.puntos : trayAt.puntos;
+    if (tipo === 'frustrada' && cam.modo === 'orbita' && !cam.seguir) {
+      // Encuadra también la frustrada.
+      const fr = trayFr.puntos; const xs = fr.map((p) => p.x), ys = fr.map((p) => p.y);
+      cam.centro = { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, z: 0.4 };
+      cam.dist = Math.max(CAM0.dist, 1.25 * Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys)));
+    }
+    $('decision').classList.remove('ver');
+    const primer = carta.puntos[carta.frustradaRuta.puntos[0]];
+    if (F.tipo === 'VOR') {
+      $('vNota').textContent = tipo === 'frustrada'
+        ? `Sin la pista a la vista no bajas de la MDA: la mantienes hasta el MAPt y vuelas la frustrada publicada. Si tu escuela usa la técnica de descenso continuo (CDFA), la frustrada se inicia al llegar a la MDA.`
+        : `Con la pista a la vista sigues el descenso estabilizado de ${F.gradiente} % hasta el umbral.`;
+    } else {
+      $('vNota').textContent = tipo === 'frustrada'
+        ? `En la DA y sin referencias visuales, la frustrada empieza en ese momento: curso ${tres(F.cursoMag)}° hacia ${primer.nombre} y la ruta publicada.`
+        : `Con la pista a la vista sigues la senda ${F.tipo === 'RNP' ? 'vertical (VNAV) ' : ''}de ${F.gpGrados}° y cruzas el umbral a unos ${F.tchPies} ft.`;
+    }
+    jugar();
+  }
+  $('vPlay').onclick = jugar; $('vReset').onclick = reiniciar;
+  $('decSi').onclick = () => decidir('aterrizaje'); $('decNo').onclick = () => decidir('frustrada');
+  $('vCam').onchange = (e) => { cam.modo = e.target.value; dibujar3D(); };
+
+  // ---- Gestos: un dedo gira; dos dedos pellizcan (zoom) y mueven; rueda o botones = zoom ----
+  const LIM = { dist: [3, 120], atras: [1.5, 20], lado: [1.5, 30], arriba: [4, 100] };
+  const claveZoom = () => ({ orbita: 'dist', persecucion: 'atras', lateral: 'lado', arriba: 'arriba' })[cam.modo];
+  function zoom(factor) { const k = claveZoom(), [a, b] = LIM[k]; cam[k] = Math.max(a, Math.min(b, cam[k] * factor)); dibujar3D(); }
+  function aLibre() {
+    if (cam.modo === 'orbita') return;
+    cam.seguir = true; cam.dist = Math.max(6, cam.modo === 'lateral' ? cam.lado : cam.atras * 1.3);
+    cam.modo = 'orbita'; $('vCam').value = 'orbita'; marcarSeguir();
+  }
+  const dedos = new Map(); let gesto = null;
+  const distDedos = () => { const [a, b] = [...dedos.values()]; return Math.hypot(a.x - b.x, a.y - b.y); };
+  const medioDedos = () => { const [a, b] = [...dedos.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+  function iniciarGesto() {
+    if (dedos.size >= 2) gesto = { tipo: 'pellizco', d0: distDedos(), z0: cam[claveZoom()], m0: medioDedos(), c0: { ...cam.centro } };
+    else if (dedos.size === 1) { const [p] = dedos.values(); gesto = { tipo: 'giro', x: p.x, y: p.y, yaw: cam.yaw, pitch: cam.pitch }; }
+    else gesto = null;
+  }
+  cv.addEventListener('pointerdown', (e) => { dedos.set(e.pointerId, { x: e.clientX, y: e.clientY }); try { cv.setPointerCapture(e.pointerId); } catch (_) {} iniciarGesto(); });
+  cv.addEventListener('pointermove', (e) => {
+    if (!dedos.has(e.pointerId) || !gesto) return;
+    dedos.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (gesto.tipo === 'pellizco' && dedos.size >= 2) {
+      const k = claveZoom(), [a, b] = LIM[k];
+      cam[k] = Math.max(a, Math.min(b, gesto.z0 * gesto.d0 / Math.max(10, distDedos())));
+      if (cam.modo === 'orbita' && !cam.seguir && B) {
+        const m = medioDedos(), dx = m.x - gesto.m0.x, dy = m.y - gesto.m0.y, k2 = cam.dist / FOC;
+        const r = Math.hypot(B.r.x, B.r.y) || 1, fl = Math.hypot(B.f.x, B.f.y) || 1;
+        cam.centro = { x: gesto.c0.x - (B.r.x / r) * dx * k2 + (B.f.x / fl) * dy * k2, y: gesto.c0.y - (B.r.y / r) * dx * k2 + (B.f.y / fl) * dy * k2, z: gesto.c0.z };
+      }
+      dibujar3D();
+    } else if (gesto.tipo === 'giro') {
+      const p = dedos.get(e.pointerId), dx = p.x - gesto.x, dy = p.y - gesto.y;
+      if (Math.abs(dx) + Math.abs(dy) < 4) return;
+      if (cam.modo !== 'orbita') { aLibre(); gesto.yaw = cam.yaw; gesto.pitch = cam.pitch; }
+      cam.yaw = gesto.yaw - dx * 0.008; cam.pitch = Math.max(0.03, Math.min(1.45, gesto.pitch + dy * 0.006)); dibujar3D();
+    }
+  });
+  const soltar = (e) => { dedos.delete(e.pointerId); iniciarGesto(); };
+  cv.addEventListener('pointerup', soltar); cv.addEventListener('pointercancel', soltar);
+  cv.addEventListener('wheel', (e) => { e.preventDefault(); zoom(e.deltaY > 0 ? 1.1 : 0.9); }, { passive: false });
+  function marcarSeguir() { $('vSeguir').setAttribute('aria-pressed', String(!!cam.seguir)); }
+  $('vMas').onclick = () => zoom(0.8); $('vMenos').onclick = () => zoom(1.25);
+  $('vSeguir').onclick = () => { cam.seguir = !cam.seguir; if (cam.seguir && cam.modo === 'orbita') cam.dist = Math.min(cam.dist, 10); marcarSeguir(); dibujar3D(); };
+  $('vRelieve').onchange = (e) => { relieve = e.target.value; dibujar3D(); };
+  $('vColor').onchange = (e) => { colorTerreno = e.target.value; dibujar3D(); };
+  $('vExag').onchange = (e) => { EXAG = Number(e.target.value); dibujar3D(); };
+  window.addEventListener('resize', () => { tamano(); dibujar3D(); });
+
+  // ---------------------------------------------------------------
+  // 5. Jeppesen: esquema propio y tabla de equivalencias
+  // ---------------------------------------------------------------
+  const filasJ = [
+    ['Aeropuerto y procedimiento', 'Encabezado, arriba', 'Encabezado, arriba; con número de índice y fecha de la carta'],
+    ['Frecuencias', 'Recuadros bajo el encabezado', 'Primer renglón de la franja de briefing, en el orden en que las usas'],
+    ['Radioayuda y curso final', 'En la vista en planta y en el perfil', 'En la franja de briefing, junto a la altitud del FAF y la MDA o DA'],
+    ['Aproximación frustrada', 'Texto bajo las frecuencias', 'En la franja de briefing, con el texto completo'],
+    ['MSA', 'Rosa en la vista en planta', 'Rosa en la franja de briefing'],
+    ['Altitudes y fijos', 'Planta y perfil', 'Planta y perfil, con el mismo significado'],
+    ['Mínimos', 'Tabla abajo, por categoría', 'Tabla abajo, por categoría; puede separar por equipo disponible'],
+  ];
+  $('tablaJepp').innerHTML = filasJ.map((f) => `<tr>${f.map((c, i) => (i ? `<td>${esc(c)}</td>` : `<th scope="row">${esc(c)}</th>`)).join('')}</tr>`).join('');
+  const bloques = [['1', 'Encabezado', 14, 40], ['2', 'Franja de briefing: frecuencias, curso, MDA/DA, frustrada, MSA', 60, 92], ['3', 'Vista en planta', 158, 210], ['4', 'Perfil', 374, 70], ['5', 'Mínimos por categoría', 450, 56]];
+  $('esquemaJepp').innerHTML = `<svg viewBox="0 0 300 520" role="img" aria-label="Esquema de los bloques de una carta de aproximación tipo Jeppesen, dibujado por AIrborne"><rect x="4" y="4" width="292" height="512" rx="10" fill="none" stroke="currentColor" stroke-opacity=".35"/>
+    ${bloques.map(([n, t, y, hh]) => `<rect x="14" y="${y}" width="272" height="${hh}" rx="6" fill="var(--c-papel)" stroke="var(--c-oro)" stroke-width="1.5"/><circle cx="34" cy="${y + 20}" r="11" fill="#0b1630"/><text x="34" y="${y + 25}" text-anchor="middle" font-size="13" font-weight="700" fill="#f2c35a" font-family="Barlow">${n}</text>${renglones(t, 30).map((r, i) => `<text x="54" y="${y + 25 + i * 17}" font-size="14" fill="currentColor" font-family="Barlow">${esc(r)}</text>`).join('')}`).join('')}</svg>`;
+  $('esquemaJepp').style.color = 'var(--ink)';
+
+  // ---------------------------------------------------------------
+  // 6. Cargar una carta (al inicio y al elegir otra)
+  // ---------------------------------------------------------------
+  function cargar(i, desdeHash) {
+    carta = D.CARTAS[i];
+    G = C.geometria(carta);
+    // Si la frustrada termina en una espera, se agrega el paso «Cómo se vuela la espera».
+    carta.pasos = C.pasosConEspera(carta, G);
+    LY = acomodo();
+    PL = encuadre();
+    const pf = carta.perfil;
+    PF = { l: 70, w: 890, t: LY.yF + 50, b: LY.yF + LY.hF - 16, h: 0, x0: pf.x0, x1: pf.x1, a0: pf.alt0, a1: pf.alt1 };
+    PF.h = PF.b - PF.t - 26;
+    trayAt = C.trayectoria(carta, 'aterrizaje'); trayFr = C.trayectoria(carta, 'frustrada');
+    vuelo.sAprox = puntoAproxMinimos(trayFr, trayFr.decisionS);
+    vuelo.alturas = puntosAltura(trayAt);
+    // Textos de la página
+    $('aviso').innerHTML = `<b>Solo entrenamiento, no apto para navegación.</b> Datos del ${esc(carta.fuente.carta)}, ${esc(carta.fuente.airac)} (${esc(carta.fuente.fechaCarta)}). Antes de volar usa siempre la carta vigente del PIA.`;
+    $('fuente').textContent = `Fuente: ${carta.fuente.carta}, ${carta.fuente.airac} (${carta.fuente.fechaCarta}) y ${carta.fuente.datosAeropuerto}. ${carta.fuente.editor}. Dibujo y explicaciones: AIrborne Academy.`;
+    $('selector').innerHTML = 'Carta: ' + D.CARTAS.map((c, k) => `<button class="chip" type="button" data-i="${k}" aria-pressed="${k === i}">${esc(c.titulo)}</button>`).join('') + ' <span>· Pronto: más aeropuertos</span>';
+    const dec = carta.final.decision;
+    $('decTit').innerHTML = `<b>Estás en la ${dec.tipo}${dec.nombre ? ' ' + dec.nombre : ''}, ${dec.altPies} ft.</b> ¿Tienes la pista a la vista?`;
+    $('decNo').textContent = carta.final.tipo === 'VOR' ? 'No: mantengo la MDA hasta el MAPt' : 'No: inicio la frustrada';
+    $('vueloLead').textContent = `La carta queda sobre el terreno y el avión vuela el procedimiento a las altitudes publicadas. Usa la cámara «De lado» para ver el corte transversal en vivo. Al llegar a la ${dec.tipo} te toca decidir: ¿ves la pista o te vas a la frustrada?`;
+    if (!desdeHash) { try { history.replaceState(null, '', '#' + carta.id.toLowerCase()); } catch (_) {} }
+    // Carta
+    dibujarCarta();
+    try { resp = JSON.parse(localStorage.getItem(claveResp()) || '{}'); } catch (_) { resp = {}; }
+    paso = 0;
+    pintarPaso(true);
+    // 3D
+    SUELO = carta.aeropuerto.elevPies;
+    CIMA_MAX = Math.max(SUELO + 1000, ...carta.relieve.map((r) => r.elevPies), ...(carta.obstaculos || []).map((o) => o.elevPies));
+    const lim = C.limites(carta, G);
+    trayFr.puntos.forEach((p) => { lim.x0 = Math.min(lim.x0, p.x); lim.x1 = Math.max(lim.x1, p.x); lim.y0 = Math.min(lim.y0, p.y); lim.y1 = Math.max(lim.y1, p.y); });
+    LIM3 = lim;
+    const tAt = trayAt.puntos, xs = tAt.map((p) => p.x), ys = tAt.map((p) => p.y);
+    const ext = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...ys) - Math.min(...ys));
+    // Cámara automática: de costado a la final (lado derecho) y un poco por detrás, para ver el descenso de perfil.
+    const dfin = G.dirFinal, vc = { x: dfin.y * 0.8 - dfin.x * 0.6, y: -dfin.x * 0.8 - dfin.y * 0.6 };
+    CAM0 = carta.camara3D || { yaw: Math.atan2(vc.y, vc.x), pitch: 0.42, dist: Math.max(18, ext * 1.25), centro: { x: (Math.min(...xs) + Math.max(...xs)) / 2, y: (Math.min(...ys) + Math.max(...ys)) / 2, z: 0.4 } };
+    Object.assign(cam, { modo: $('vCam').value, yaw: CAM0.yaw, pitch: CAM0.pitch, dist: CAM0.dist, centro: { ...CAM0.centro }, atras: 7, lado: 9, arriba: Math.max(30, ext * 1.4), seguir: false });
+    marcarSeguir();
+    vuelo.decisionS = trayAt.decisionS;
+    reiniciar();
+  }
+  $('selector').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) cargar(Number(b.dataset.i)); });
+  const desdeHash = () => { const k = D.CARTAS.findIndex((c) => '#' + c.id.toLowerCase() === location.hash.toLowerCase()); return k < 0 ? 0 : k; };
+  window.addEventListener('hashchange', () => { const k = desdeHash(); if (D.CARTAS[k] !== carta) cargar(k, true); });
+
+  tamano();
+  cargar(desdeHash(), true);
+  window.__cartas = { vuelo, cam, dibujar3D, decidir, enfocar, cargar, avisosVoz }; // para pruebas en navegador
+})();
+</script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
