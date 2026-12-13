@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Descargar AIrborne Academy</title>
-<meta name="description" content="Descarga la app AIrborne Academy para iPhone y Android.">
+<title>Instalar AIrborne Academy</title>
+<meta name="description" content="Instala la app web de AIrborne Academy en tu teléfono, tableta o computadora en menos de un minuto.">
 <link rel="icon" href="../img/favicon-32.png" sizes="32x32">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
 <link rel="stylesheet" href="../estilos.css">
@@ -13,8 +13,10 @@
   Qué hace:
    1. Detecta si el teléfono es iPhone/iPad o Android.
    2. Si la app ya está publicada en esa tienda (dirección escrita abajo), lo manda directo a la tienda.
-   3. Si todavía no está publicada, o si es una computadora, muestra esta página con las opciones.
-  Cuando las apps estén en las tiendas, solo hay que escribir sus direcciones en TIENDAS.
+   3. Si todavía no está publicada, o si es una computadora, muestra cómo instalar la app web
+      (PWA) con los pasos del aparato que detectó primero.
+  Cuando AIrborne Academy Go esté en Google Play, solo hay que escribir su dirección en TIENDAS.android.
+  (Apple queda vacío a propósito: la versión para iPhone no está confirmada.)
 -->
 <script>
   const TIENDAS = {
@@ -43,23 +45,54 @@
   .tienda small{color:var(--gold);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:12px}
   .tienda b{font-family:var(--display);font-size:18px}
   .btn.line{border-color:rgba(255,255,255,.5)}
+  /* Pasos de instalación: una tarjeta por aparato; la del aparato detectado va primero */
+  .pasos{display:grid;gap:12px;width:100%;text-align:left}
+  .paso{border:1.5px solid rgba(255,255,255,.22);border-radius:14px;padding:14px 18px;display:grid;gap:6px}
+  .paso h2{font-size:18px;font-family:var(--display);display:flex;gap:8px;align-items:center}
+  .paso ol{margin:0;padding-left:20px;color:#dfe5f1;display:grid;gap:4px}
+  html[data-equipo="android"] .paso.android,
+  html[data-equipo="apple"] .paso.apple{order:-1;border-color:var(--gold)}
+  .nota{font-size:13px;color:#9fb0cf}
 </style>
 </head>
 <body>
   <main class="caja">
     <img class="logo" src="../img/logo.png" alt="AIrborne Academy">
-    <span class="eyebrow">Muy pronto</span>
-    <h1>La app AIrborne Academy está por despegar</h1>
-    <p>Estamos terminando las versiones para iPhone y Android. En cuanto estén en las tiendas, este mismo código te llevará directo a la tuya.</p>
-    <div class="tiendas" aria-label="Tiendas">
-      <span class="tienda"><small>Próximamente</small><b>Google Play</b></span>
-      <span class="tienda"><small>Próximamente</small><b>App Store</b></span>
+    <span class="eyebrow">Instala la app</span>
+    <h1>AIrborne en tu pantalla de inicio</h1>
+    <p>La app web es la versión completa. Se instala desde el navegador en menos de un minuto y funciona también sin internet.</p>
+    <div class="pasos">
+      <section class="paso android">
+        <h2>Android · teléfono o tableta</h2>
+        <ol>
+          <li>Abre <b>airborneacademy.app/app</b> en <b>Chrome</b>.</li>
+          <li>Toca el menú <b>⋮</b> (arriba a la derecha).</li>
+          <li>Elige <b>«Instalar app»</b> o «Agregar a la pantalla principal» y confirma.</li>
+        </ol>
+      </section>
+      <section class="paso apple">
+        <h2>iPhone o iPad</h2>
+        <ol>
+          <li>Abre <b>airborneacademy.app/app</b> en <b>Safari</b>.</li>
+          <li>Toca <b>Compartir</b> (el cuadro con la flecha hacia arriba).</li>
+          <li>Elige <b>«Agregar a inicio»</b> y luego <b>«Agregar»</b>.</li>
+        </ol>
+      </section>
+      <section class="paso pc">
+        <h2>Computadora</h2>
+        <ol>
+          <li>Abre <b>airborneacademy.app/app</b> en <b>Chrome</b> o <b>Edge</b>.</li>
+          <li>Haz clic en el ícono de <b>instalar</b>, al final de la barra de direcciones.</li>
+          <li>Confirma con <b>«Instalar»</b>.</li>
+        </ol>
+      </section>
     </div>
-    <p>Mientras tanto, usa gratis las herramientas de la web:</p>
+    <p class="nota">Los nombres de los menús pueden variar un poco según tu aparato y la versión del navegador.</p>
     <div class="ctas" style="justify-content:center">
-      <a class="btn gold" href="../app/">METAR, TAF, plan de vuelo y conversiones</a>
+      <a class="btn gold" href="../app/">Abrir la app</a>
       <a class="btn line" href="../">Conocer AIrborne Academy</a>
     </div>
+    <p class="pronto" style="color:var(--gold);font-weight:600">AIrborne Academy Go · Próximamente en Android, 2027.</p>
   </main>
 </body>
 </html>
