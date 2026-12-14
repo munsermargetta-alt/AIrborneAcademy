@@ -236,3 +236,53 @@ footer .red svg{width:18px;height:18px}
 .cuenta b{font-size:40px}
 .espera{background:rgba(7,15,36,.55);border-color:rgba(242,195,90,.35)}
 @media (prefers-reduced-motion:reduce){.anticipado .cielo{animation:none}}
+
+/* =====================================================================
+   PORTADA CON VIDEO DE FONDO Y BOTÓN «VER EL COMERCIAL» (14 dic 2026)
+   ===================================================================== */
+/* Video de fondo: detrás del texto, mudo, en bucle, oscurecido y levemente desenfocado para que el
+   título se lea perfecto. Si el visitante pidió «reducir movimiento», se oculta y queda la foto hero.jpg. */
+.hero{overflow:hidden}
+.hero-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;filter:blur(3px) brightness(.55) saturate(1.1);transform:scale(1.04)}
+.hero::before{z-index:1;background:linear-gradient(90deg,rgba(5,10,24,.92) 0%,rgba(5,10,24,.72) 45%,rgba(5,10,24,.35) 100%)}
+.hero .wrap{z-index:2}
+@media (max-width:760px){.hero-video{filter:blur(4px) brightness(.35)}}
+@media (prefers-reduced-motion: reduce){.hero-video{display:none}}
+
+/* Botón «Ver el comercial», estilo ejecutivo de lujo:
+   - fondo negro translúcido tipo vidrio y borde de oro pulido (degradado);
+   - círculo dorado con el triángulo de reproducir y un halo que «respira»;
+   - texto en mayúsculas con letras espaciadas y la duración a la derecha;
+   - un destello de luz cruza el botón cada pocos segundos y al pasar el cursor se llena de oro. */
+.btn-cine{position:relative;display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:6px 22px 6px 7px;border:0;border-radius:999px;cursor:pointer;
+  font-family:var(--display);font-weight:600;font-size:14px;letter-spacing:.16em;text-transform:uppercase;color:#f7e3a4;
+  background:linear-gradient(rgba(8,10,18,.72),rgba(8,10,18,.72)) padding-box,
+             linear-gradient(120deg,#7a5414,#f6d77e 25%,#fff3c8 38%,#c8962e 55%,#fbe8a6 72%,#8d6217) border-box;
+  border:1.5px solid transparent;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 0 1px rgba(246,215,126,.08) inset;overflow:hidden;transition:color .35s,box-shadow .35s,transform .2s}
+.btn-cine .aro{position:relative;flex:none;width:42px;height:42px;border-radius:50%;display:grid;place-items:center;
+  background:radial-gradient(circle at 35% 30%,#fff6d6,#f3cf6e 35%,#b8892c 70%,#6e4a0e);box-shadow:0 2px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.6)}
+.btn-cine .aro svg{width:16px;height:16px;margin-left:3px;fill:#0b1630}
+.btn-cine .aro::after{content:"";position:absolute;inset:-6px;border-radius:50%;border:1.5px solid rgba(246,215,126,.55);animation:respira 2.4s ease-out infinite}
+.btn-cine .dur{font-family:var(--body,inherit);font-weight:600;letter-spacing:.06em;font-size:12px;color:rgba(247,227,164,.65);border-left:1px solid rgba(246,215,126,.3);padding-left:12px}
+.btn-cine::before{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;
+  background:linear-gradient(100deg,transparent,rgba(255,243,200,.28),transparent);transform:skewX(-20deg);animation:destello 4.5s ease-in-out infinite}
+.btn-cine:hover,.btn-cine:focus-visible{color:#0b1630;transform:translateY(-1px);
+  background:linear-gradient(120deg,#c8962e,#f6d77e 40%,#fff3c8 55%,#e2b75a) padding-box,linear-gradient(120deg,#7a5414,#fff3c8,#8d6217) border-box;
+  box-shadow:0 14px 36px rgba(200,150,46,.35)}
+.btn-cine:hover .dur,.btn-cine:focus-visible .dur{color:#0b1630;border-color:rgba(11,22,48,.35)}
+.btn-cine:hover .aro,.btn-cine:focus-visible .aro{background:radial-gradient(circle at 35% 30%,#2c4fa3,#0b1630 70%)}
+.btn-cine:hover .aro svg,.btn-cine:focus-visible .aro svg{fill:#f6d77e}
+.btn-cine:focus-visible{outline:3px solid #fff;outline-offset:3px}
+@keyframes respira{0%{transform:scale(.85);opacity:.9}100%{transform:scale(1.35);opacity:0}}
+@keyframes destello{0%,65%{left:-60%}100%{left:130%}}
+@media (prefers-reduced-motion: reduce){.btn-cine::before,.btn-cine .aro::after{animation:none;display:none}}
+.hero .ctas-cine{margin-top:4px}
+
+/* Reproductor a pantalla completa: fondo negro, video vertical centrado con filo dorado y botón para cerrar */
+.cine{border:0;padding:0;margin:0;width:100vw;height:100dvh;max-width:none;max-height:none;background:rgba(0,0,0,.94);display:none}
+.cine[open]{display:grid;place-items:center}
+.cine::backdrop{background:rgba(0,0,0,.94)}
+.cine video{max-height:92dvh;max-width:96vw;aspect-ratio:9/16;border-radius:14px;box-shadow:0 0 0 1px rgba(233,196,103,.35),0 30px 80px rgba(0,0,0,.6);background:#000}
+.cine .cerrar{position:fixed;top:18px;right:18px;width:48px;height:48px;border-radius:50%;border:1px solid rgba(233,196,103,.6);background:rgba(10,10,14,.7);color:#f3d27a;font-size:26px;line-height:1;cursor:pointer}
+.cine .cerrar:focus-visible{outline:3px solid #fff;outline-offset:3px}

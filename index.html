@@ -41,6 +41,10 @@
 
 <main>
   <section class="hero">
+    <!-- Video de fondo: 10 s, sin audio, en bucle, 1.2 MB. «playsinline» evita que el iPhone lo abra a pantalla completa. -->
+    <video class="hero-video" autoplay muted loop playsinline preload="metadata" poster="video/portada-loop.jpg" aria-hidden="true">
+      <source src="video/portada-loop.mp4" type="video/mp4">
+    </video>
     <div class="wrap">
       <div class="txt">
         <span class="eyebrow">La navaja suiza del aviador mexicano</span>
@@ -50,6 +54,13 @@
         <div class="ctas">
           <a class="btn gold" href="#acceso-anticipado">Quiero mi acceso anticipado</a>
           <a class="btn line" href="app/">Herramientas gratis</a>
+        </div>
+        <!-- Botón del comercial (estilos en estilos.css › «Botón Ver el comercial») -->
+        <div class="ctas-cine">
+          <button class="btn-cine" type="button" id="verComercial" data-umami-event="ver-comercial">
+            <span class="aro"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+            Ver el comercial <span class="dur">1:19</span>
+          </button>
         </div>
       </div>
     </div>
@@ -362,6 +373,33 @@
       msg.textContent = 'Sin conexión con el servidor. Intenta de nuevo en un momento.'; msg.classList.add('error');
     } finally { boton.disabled = false; }
   });
+})();
+</script>
+
+<!-- Reproductor del comercial: se abre solo si el visitante lo pide (nunca se reproduce solo con sonido).
+     Controles nativos (pausa, volumen, adelantar, pantalla completa), botón ✕, tecla Esc y clic fuera para cerrar. -->
+<dialog class="cine" id="cine" aria-label="Comercial de AIrborne Academy">
+  <button class="cerrar" type="button" id="cerrarCine" aria-label="Cerrar el video">✕</button>
+  <video id="videoComercial" controls playsinline preload="none" poster="video/comercial-app.jpg">
+    <source src="video/comercial-app.mp4" type="video/mp4">
+  </video>
+</dialog>
+<script>
+(function () {
+  const cine = document.getElementById('cine');
+  const video = document.getElementById('videoComercial');
+  // Abrir: muestra el reproductor y arranca el video con sonido (permitido porque lo inició un clic)
+  document.getElementById('verComercial').addEventListener('click', function () {
+    cine.showModal();
+    video.currentTime = 0;
+    video.play().catch(function () { /* si el navegador lo bloquea, quedan los controles para darle play */ });
+  });
+  // Cerrar: pausa el video para que no siga sonando detrás de la página
+  function cerrar() { video.pause(); if (cine.open) cine.close(); }
+  document.getElementById('cerrarCine').addEventListener('click', cerrar);
+  cine.addEventListener('close', function () { video.pause(); });                      // también cubre la tecla Esc
+  cine.addEventListener('click', function (e) { if (e.target === cine) cerrar(); });   // clic en el fondo negro
+  video.addEventListener('ended', cerrar);                                             // al terminar, regresa a la página
 })();
 </script>
 </body>
