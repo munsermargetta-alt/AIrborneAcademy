@@ -230,7 +230,20 @@
     <div class="wrap contact">
       <span class="eyebrow" style="color:var(--gold-d)">Contacto</span>
       <h2 style="font-size:clamp(28px,4vw,40px)">¿Escuela, instructor o alumno? Escríbenos</h2>
-      <a class="mail" href="mailto:contacto@airborneacademy.app">contacto@airborneacademy.app</a>
+      <!-- Formulario en lugar del correo escrito: los robots que recorren páginas ya no copian la dirección.
+           Va a nuestro servidor (airborne-pagos → /api/contacto), que filtra robots, limita intentos y
+           reenvía el mensaje a nuestro buzón con «Responder a» la persona. -->
+      <form class="contacto-form" id="formContacto" novalidate>
+        <div class="cf-fila">
+          <label>Tu nombre<input name="nombre" autocomplete="name" maxlength="80" required></label>
+          <label>Tu correo<input name="correo" type="email" inputmode="email" autocomplete="email" maxlength="254" required></label>
+        </div>
+        <label>Mensaje<textarea name="mensaje" rows="5" maxlength="2000" required></textarea></label>
+        <div class="trampa" aria-hidden="true"><label for="empresaContacto">Empresa</label><input id="empresaContacto" name="empresa" tabindex="-1" autocomplete="off"></div>
+        <label class="acepto"><input type="checkbox" name="acepto" required><span>Acepto el <a href="privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a>. Solo usaremos tu correo para responderte.</span></label>
+        <div class="cf-fila cf-fin"><button class="btn gold" type="submit" data-umami-event="contacto">Enviar mensaje</button>
+          <p class="cf-msg" id="msgContacto" role="status" aria-live="polite"></p></div>
+      </form>
     </div>
   </section>
 </main>
@@ -372,6 +385,35 @@
     } catch (err) {
       msg.textContent = 'Sin conexión con el servidor. Intenta de nuevo en un momento.'; msg.classList.add('error');
     } finally { boton.disabled = false; }
+  });
+})();
+</script>
+
+<script>
+/* Formulario de contacto. «t» = milisegundos desde que cargó la página: el servidor descarta lo que llega
+   en menos de 3 s (una persona no escribe tan rápido). La respuesta del servidor dice si se envió. */
+(() => {
+  const API = 'https://airborne-pagos.netlify.app/api/contacto';
+  const inicio = Date.now();
+  const f = document.getElementById('formContacto'), msg = document.getElementById('msgContacto');
+  if (!f) return;
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const nombre = f.nombre.value.trim(), correo = f.correo.value.trim(), mensaje = f.mensaje.value.trim();
+    msg.className = 'cf-msg';
+    const falla = !nombre ? 'Escribe tu nombre.' : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo) ? 'Revisa tu correo: parece que le falta algo.'
+      : mensaje.length < 10 ? 'Cuéntanos un poco más (al menos 10 letras).' : !f.acepto.checked ? 'Para escribirnos, acepta el aviso de privacidad.' : '';
+    if (falla) { msg.textContent = falla; msg.classList.add('error'); return; }
+    const b = f.querySelector('button'); b.disabled = true; msg.textContent = 'Enviando…';
+    try {
+      const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, correo, mensaje, consentimiento: true, empresa: f.empresa.value, t: Date.now() - inicio }) });
+      const d = await r.json().catch(() => ({}));
+      msg.textContent = d.mensaje || (r.ok ? '¡Gracias! Recibimos tu mensaje.' : 'No pudimos enviarlo. Intenta de nuevo.');
+      msg.classList.add(r.ok ? 'ok' : 'error');
+      if (r.ok) f.reset();
+    } catch (err) { msg.textContent = 'Sin conexión con el servidor. Intenta de nuevo en un momento.'; msg.classList.add('error'); }
+    finally { b.disabled = false; }
   });
 })();
 </script>

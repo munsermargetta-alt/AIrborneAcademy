@@ -32,7 +32,7 @@
     <li><b>Beta:</b> hasta el 31 de enero de 2027 el uso es gratis y con todo incluido. Si apartaste tu precio durante la beta, el primer cobro se hace a partir del 1 de febrero de 2027 (o después, si ganaste meses de regalo).</li>
     <li><b>Cancelar o pausar:</b> puedes cancelar o pausar en cualquier momento desde <i>Mi cuenta</i>, sin penalización. Al cancelar, mantienes el acceso hasta el final del periodo pagado y no se hacen más cobros.</li>
     <li><b>Si un cobro no pasa:</b> Mercado Pago lo reintenta; durante unos días conservas el acceso para que puedas actualizar tu medio de pago.</li>
-    <li><b>Dudas o aclaraciones sobre un cobro:</b> escríbenos a <a href="mailto:contacto@airborneacademy.app">contacto@airborneacademy.app</a> y lo revisamos contigo, conforme a la legislación aplicable de protección al consumidor.</li>
+    <li><b>Dudas o aclaraciones sobre un cobro:</b> escríbenos a <a data-correo="contacto [arroba] airborneacademy.app" href="index.html#contacto">contacto [arroba] airborneacademy.app</a> y lo revisamos contigo, conforme a la legislación aplicable de protección al consumidor.</li>
     <li>Si en el futuro contratas desde las apps de App Store o Google Play, esas compras se rigen además por las reglas de cobro, renovación y reembolso de cada tienda.</li>
     <li>El plan gratuito puede tener límites, por ejemplo en el número de preguntas al tutor por día.</li>
   </ul>
@@ -51,8 +51,17 @@
   <p>Estos términos se rigen por las leyes de los Estados Unidos Mexicanos. Para cualquier controversia, las partes se someten a los tribunales competentes de Toluca, Estado de México, salvo lo que disponga la ley de protección al consumidor.</p>
 
   <h2>9. Contacto</h2>
-  <p><a href="mailto:contacto@airborneacademy.app">contacto@airborneacademy.app</a></p>
+  <p><a data-correo="contacto [arroba] airborneacademy.app" href="index.html#contacto">contacto [arroba] airborneacademy.app</a></p>
 </main>
 <footer><div class="wrap"><nav><a href="/">Inicio</a><a href="privacidad.html">Aviso de privacidad</a></nav><p>© 2026 AIrborne Academy</p></div></footer>
+<script>
+/* Correo protegido contra robots: en el código de la página va como «contacto [arroba] airborneacademy.app»
+   (los robots que copian direcciones no lo reconocen) y aquí se arma el enlace real para las personas.
+   Sin JavaScript se sigue leyendo la dirección completa. */
+document.querySelectorAll('a[data-correo]').forEach(function (a) {
+  var c = a.getAttribute('data-correo').replace(' [arroba] ', '@');
+  a.href = 'mail' + 'to:' + c; a.textContent = c;
+});
+</script>
 </body>
 </html>

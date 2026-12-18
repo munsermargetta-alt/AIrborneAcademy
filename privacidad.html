@@ -15,7 +15,7 @@
   <p class="updated">Última actualización: 15 de diciembre de 2026</p>
 
   <h2>1. Quién es responsable de tus datos</h2>
-  <p>Jorge Rodrigo García Flores, que opera la marca AIrborne Academy, con domicilio para oír y recibir notificaciones en calle Pino, Mza. 45, Lote 51, Col. Bosques de Cantabria, C.P. 50210, Toluca, Estado de México, México, es responsable del tratamiento de tus datos personales. Contacto: <a href="mailto:contacto@airborneacademy.app">contacto@airborneacademy.app</a>.</p>
+  <p>Jorge Rodrigo García Flores, que opera la marca AIrborne Academy, con domicilio para oír y recibir notificaciones en calle Pino, Mza. 45, Lote 51, Col. Bosques de Cantabria, C.P. 50210, Toluca, Estado de México, México, es responsable del tratamiento de tus datos personales. Contacto: <a data-correo="contacto [arroba] airborneacademy.app" href="index.html#contacto">contacto [arroba] airborneacademy.app</a>.</p>
 
   <h2>2. Qué datos recabamos</h2>
   <ul>
@@ -43,13 +43,13 @@
     <li>Enviarte novedades, temas nuevos y promociones.</li>
     <li>Elaborar estadísticas, de forma agregada, para mejorar el contenido.</li>
   </ul>
-  <p>Si no quieres que usemos tus datos para las finalidades adicionales, escríbenos a <a href="mailto:contacto@airborneacademy.app">contacto@airborneacademy.app</a> o desactívalo en la configuración de la app. Negarte no afecta tu acceso al servicio.</p>
+  <p>Si no quieres que usemos tus datos para las finalidades adicionales, escríbenos a <a data-correo="contacto [arroba] airborneacademy.app" href="index.html#contacto">contacto [arroba] airborneacademy.app</a> o desactívalo en la configuración de la app. Negarte no afecta tu acceso al servicio.</p>
 
   <h2>4. Con quién compartimos tus datos</h2>
   <p>Para operar el servicio usamos proveedores que tratan datos por nuestra cuenta y bajo nuestras instrucciones: alojamiento de servidores, transmisión de video, correo electrónico y el proveedor del modelo de inteligencia artificial que procesa las preguntas al tutor. Algunos de ellos pueden estar fuera de México. No vendemos tus datos. Solo los compartimos con autoridades cuando una ley o una orden lo exija.</p>
 
   <h2>5. Tus derechos ARCO y cómo ejercerlos</h2>
-  <p>Puedes <b>acceder</b> a tus datos, pedir que los <b>rectifiquemos</b>, que los <b>cancelemos</b> o <b>oponerte</b> a su uso, así como <b>revocar tu consentimiento</b>. Envía tu solicitud a <a href="mailto:contacto@airborneacademy.app">contacto@airborneacademy.app</a> con: tu nombre, el correo de tu cuenta, el derecho que quieres ejercer, una descripción clara de lo que pides y, en su caso, el documento que acredite tu identidad o la de tu representante. Te responderemos en los plazos que marca la ley. El trámite es gratuito.</p>
+  <p>Puedes <b>acceder</b> a tus datos, pedir que los <b>rectifiquemos</b>, que los <b>cancelemos</b> o <b>oponerte</b> a su uso, así como <b>revocar tu consentimiento</b>. Envía tu solicitud a <a data-correo="contacto [arroba] airborneacademy.app" href="index.html#contacto">contacto [arroba] airborneacademy.app</a> con: tu nombre, el correo de tu cuenta, el derecho que quieres ejercer, una descripción clara de lo que pides y, en su caso, el documento que acredite tu identidad o la de tu representante. Te responderemos en los plazos que marca la ley. El trámite es gratuito.</p>
 
   <h2>6. Cómo limitar el uso de tus datos</h2>
   <p>Puedes dejar de recibir correos de novedades con el enlace incluido en cada correo o escribiéndonos. También puedes borrar tu cuenta desde la app o pidiéndolo por correo.</p>
@@ -68,5 +68,14 @@
   <p>Si consideras que tu derecho a la protección de datos fue vulnerado, puedes acudir a la autoridad competente en México, actualmente la Secretaría Anticorrupción y Buen Gobierno.</p>
 </main>
 <footer><div class="wrap"><nav><a href="/">Inicio</a><a href="terminos.html">Términos de uso</a></nav><p>© 2026 AIrborne Academy</p></div></footer>
+<script>
+/* Correo protegido contra robots: en el código de la página va como «contacto [arroba] airborneacademy.app»
+   (los robots que copian direcciones no lo reconocen) y aquí se arma el enlace real para las personas.
+   Sin JavaScript se sigue leyendo la dirección completa. */
+document.querySelectorAll('a[data-correo]').forEach(function (a) {
+  var c = a.getAttribute('data-correo').replace(' [arroba] ', '@');
+  a.href = 'mail' + 'to:' + c; a.textContent = c;
+});
+</script>
 </body>
 </html>
