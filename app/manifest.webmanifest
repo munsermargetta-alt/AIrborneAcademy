@@ -1,7 +1,7 @@
 {
-  "name": "AIrborne Academy · Herramientas",
+  "name": "AIrborne Academy",
   "short_name": "AIrborne",
-  "description": "Calculadoras de aviación que funcionan sin internet.",
+  "description": "Tu escuela de aviación en el bolsillo: herramientas, cartas guiadas, apuntes y examen. Funciona sin internet.",
   "lang": "es-MX",
   "start_url": "./index.html",
   "scope": "./",

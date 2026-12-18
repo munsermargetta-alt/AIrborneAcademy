@@ -334,7 +334,8 @@
     origen = (q.get('utm_source') || q.get('o') || sessionStorage.getItem('air_origen') || '').toLowerCase().replace(/[^a-z0-9_-]/g, '').slice(0, 40);
     if (origen) sessionStorage.setItem('air_origen', origen);
   } catch (e) { /* sin almacenamiento: se envía vacío y el servidor pone "landing" */ }
-  const ABIERTA = Date.parse('2026-12-28T06:00:00Z');
+  // Decisión: el 24 de diciembre se abre todo para todos, gratis hasta el 31 de enero (ya no hay acceso anticipado aparte)
+  const ABIERTA = Date.parse('2026-12-24T06:00:00Z');
   const cuenta = document.querySelector('.cuenta');
   const meta = Date.parse(cuenta.dataset.meta);
   const pon = (u, v) => { cuenta.querySelector(`[data-u="${u}"]`).textContent = String(v).padStart(2, '0'); };
