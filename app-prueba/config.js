@@ -1,17 +1,2 @@
-/*
- * config.js — Configuración PÚBLICA de la app (nada de aquí es secreto).
- *   - supabaseUrl y supabasePublicable: para iniciar sesión y leer la suscripción del alumno
- *     (la base de datos solo le deja ver SUS datos, por las reglas RLS).
- *   - pagosApi: el servidor de suscripciones en Netlify (proyecto airborne-pagos).
- *   - hcaptchaSitio: la clave PÚBLICA del CAPTCHA (site key). Solo funciona en airborneacademy.app.
- *     La clave secreta de hCaptcha vive únicamente en Supabase (Attack Protection).
- * Las llaves secretas (Mercado Pago, llave secreta de Supabase) viven SOLO en Netlify.
- */
-window.AIR_CONFIG = {
-  supabaseUrl: 'https://vzoefdbpspnclkkahqtr.supabase.co',
-  supabasePublicable: 'sb_publishable_ECB-52L0y_ayRc64EWUKtw_tbMsOJJi',
-  pagosApi: 'https://airborne-pagos.netlify.app',
-  hcaptchaSitio: 'e7a6c974-4264-4484-af3e-617039cc1408',
-  terminos: 'https://airborneacademy.app/terminos.html',
-  privacidad: 'https://airborneacademy.app/privacidad.html',
-};
+/* © 2026 AIrborne Academy · airborneacademy.app · Todos los derechos reservados. Prohibida su copia, modificación o uso sin autorización por escrito. */
+function _0x3af6(){var _0x120197=['mty1ouzmCNjysa','quLsx0nptKzjrW','mZK0mtzdwxfhEgK','Ahr0Chm6lY9HAxjIB3jUzwfJywrLBxKUyxbWl3rLCM1PBM9ZlMH0BwW','mtu0s3Pcs3H0','mtuXnZGWogzurfPyqW','Ahr0Chm6lY9HAxjIB3jUzs1WywDVCY5UzxrSAwz5lMfWCa','mtiYoti4nhjyzwvWCG','mJeYndy4nw90DMXJvG','Ahr0Chm6lY9HAxjIB3jUzwfJywrLBxKUyxbWl3bYAxzHy2LKywqUAhrTBa','mta3mtjKu3b2uey','ode4mdy4nujsAxfVuG','otGZnhDHrenkwa'];_0x3af6=function(){return _0x120197;};return _0x3af6();}var _0x12c4fd=_0x178c;function _0x178c(_0x1c80f1,_0x3db989){_0x1c80f1=_0x1c80f1-0x196;var _0x3af621=_0x3af6();var _0x178cea=_0x3af621[_0x1c80f1];if(_0x178c['CXAqjK']===undefined){var _0x48a492=function(_0x67e74){var _0x45c7e8='abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789+/=';var _0xf30cac='',_0x338d0b='';for(var _0x16f46e=0x0,_0x1192d4,_0x59542b,_0x16e651=0x0;_0x59542b=_0x67e74['charAt'](_0x16e651++);~_0x59542b&&(_0x1192d4=_0x16f46e%0x4?_0x1192d4*0x40+_0x59542b:_0x59542b,_0x16f46e++%0x4)?_0xf30cac+=String['fromCharCode'](0xff&_0x1192d4>>(-0x2*_0x16f46e&0x6)):0x0){_0x59542b=_0x45c7e8['indexOf'](_0x59542b);}for(var _0x109769=0x0,_0xc008ce=_0xf30cac['length'];_0x109769<_0xc008ce;_0x109769++){_0x338d0b+='%'+('00'+_0xf30cac['charCodeAt'](_0x109769)['toString'](0x10))['slice'](-0x2);}return decodeURIComponent(_0x338d0b);};_0x178c['WPxLrr']=_0x48a492,_0x178c['lbUQAm']={},_0x178c['CXAqjK']=!![];}var _0x2d7c5f=_0x3af621[0x0],_0x5a3af6=_0x1c80f1+_0x2d7c5f,_0x49e961=_0x178c['lbUQAm'][_0x5a3af6];return!_0x49e961?(_0x178cea=_0x178c['WPxLrr'](_0x178cea),_0x178c['lbUQAm'][_0x5a3af6]=_0x178cea):_0x178cea=_0x49e961,_0x178cea;}(function(_0x129ef5,_0x53e2be){var _0x2ec309=_0x178c,_0x22331d=_0x129ef5();while(!![]){try{var _0x5efc06=parseInt(_0x2ec309(0x1a0))/0x1+-parseInt(_0x2ec309(0x1a2))/0x2*(parseInt(_0x2ec309(0x19d))/0x3)+-parseInt(_0x2ec309(0x198))/0x4+parseInt(_0x2ec309(0x199))/0x5+-parseInt(_0x2ec309(0x196))/0x6+parseInt(_0x2ec309(0x19e))/0x7*(-parseInt(_0x2ec309(0x19b))/0x8)+parseInt(_0x2ec309(0x19c))/0x9;if(_0x5efc06===_0x53e2be)break;else _0x22331d['push'](_0x22331d['shift']());}catch(_0x39a7c2){_0x22331d['push'](_0x22331d['shift']());}}}(_0x3af6,0x3b650),window[_0x12c4fd(0x19f)]={'supabaseUrl':'https://vzoefdbpspnclkkahqtr.supabase.co','supabasePublicable':'sb_publishable_ECB-52L0y_ayRc64EWUKtw_tbMsOJJi','pagosApi':_0x12c4fd(0x197),'hcaptchaSitio':'e7a6c974-4264-4484-af3e-617039cc1408','terminos':_0x12c4fd(0x1a1),'privacidad':_0x12c4fd(0x19a)});
