@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Bases del programa «Invita a tus compañeros» · AIrborne Academy</title>
+<meta name="description" content="Reglas del programa de invitación de AIrborne Academy: meses gratis de tu propia suscripción por cada 2 compañeros que se suscriben y pagan. Sin comisiones ni pagos en dinero.">
+<link rel="icon" href="img/favicon-32.png" sizes="32x32">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+<!--
+  Bases públicas del programa de referidos. Las reglas que aplica el servidor están en
+  servicios/pagos-netlify/lib/referidos.mjs (repositorio privado): si cambian ahí, se cambian aquí.
+  Página aparte de los términos para no obligar a todos a aceptar una versión nueva.
+-->
+<header class="legal-top"><div class="wrap"><a href="/"><img src="img/logo.png" alt="AIrborne Academy"></a><a class="back" href="/">Inicio</a></div></header>
+<main class="legal">
+  <h1>Bases del programa «Invita a tus compañeros»</h1>
+  <p class="updated">Vigente desde el 24 de diciembre de 2026</p>
+
+  <p>Estudiar acompañado rinde más. Este programa premia a quien recomienda AIrborne Academy con <b>meses gratis de su propia suscripción</b>, y le da un descuento a quien llega por su invitación.</p>
+
+  <h2>1. Tu código</h2>
+  <p>Cada persona con cuenta en AIrborne Academy tiene un código de invitación personal (por ejemplo, <b>RODRIGO-K7P2</b>), visible en <b>Mi cuenta → Invita a tus compañeros</b>. Lo puedes copiar o compartir por WhatsApp.</p>
+
+  <h2>2. Qué recibe quien es invitado</h2>
+  <p>Quien se suscribe <b>por primera vez</b> con un código recibe un descuento en su <b>primer cobro</b> equivalente a <b>medio mes de su plan</b>. En el plan mensual, paga la mitad de su primer mes.</p>
+
+  <h2>3. Qué recibe quien invita</h2>
+  <ul>
+    <li><b>Cada 2 personas invitadas</b> que se suscriban con tu código <b>y paguen su primer cobro</b> = <b>1 mes gratis</b> de tu suscripción, acumulable. Registrarse o autorizar la suscripción no basta: cuenta cuando el primer cobro se paga.</li>
+    <li>Al llegar a <b>10 personas invitadas</b> que hayan pagado, recibes <b>2 meses gratis adicionales</b>, una sola vez.</li>
+    <li>Máximo <b>12 meses gratis</b> ganados en cualquier periodo de 365 días.</li>
+  </ul>
+
+  <h2>4. Cómo se aplica tu mes gratis</h2>
+  <ul>
+    <li>Si todavía no se realiza tu primer cobro, ese cobro <b>se recorre un mes</b> por cada mes ganado.</li>
+    <li>Si ya se te cobra en el plan mensual, tus <b>siguientes 2 cobros bajan al 50 %</b> por cada mes ganado (2 cobros a la mitad = 1 mes).</li>
+    <li>En el plan anual, tu siguiente renovación baja <b>1/12 del precio anual</b> por cada mes ganado, hasta 6 meses por renovación.</li>
+    <li>Si en ese momento tienes otro descuento vigente, tu mes ganado se guarda y se aplica en cuanto ese descuento termine. No se pierde.</li>
+  </ul>
+
+  <h2>5. Quién cuenta y quién no</h2>
+  <ul>
+    <li>Solo cuentan las personas que invitaste directamente (un solo nivel): los invitados de tus invitados no cuentan para ti.</li>
+    <li>No cuentan las cuentas de la misma persona: invitarte a ti mismo, ni cuentas pagadas con la misma cuenta de Mercado Pago o abiertas en el mismo dispositivo que la tuya.</li>
+    <li>AIrborne Academy puede anular beneficios obtenidos con cuentas falsas o duplicadas.</li>
+  </ul>
+
+  <h2>6. Sin dinero de por medio</h2>
+  <p><b>AIrborne Academy no paga comisiones ni ninguna retribución en efectivo o en especie</b> a nadie: usuarios, escuelas, instructores ni personas físicas o morales. El programa solo otorga meses gratis de tu propia suscripción. Los meses gratis <b>no tienen valor en dinero, no son canjeables por efectivo y no se transfieren</b> a otra cuenta.</p>
+
+  <h2>7. Cambios al programa</h2>
+  <p>AIrborne Academy puede modificar o terminar este programa avisando con anticipación en la app y por correo. Los beneficios que ya hayas ganado se respetan.</p>
+
+  <h2>8. Dudas</h2>
+  <p>Escríbenos a <a data-correo="contacto [arroba] airborneacademy.app">contacto [arroba] airborneacademy.app</a>. Estas bases complementan los <a href="terminos.html">Términos de uso</a> y el <a href="privacidad.html">Aviso de privacidad</a>.</p>
+</main>
+<footer><div class="wrap"><nav><a href="/">Inicio</a><a href="terminos.html">Términos de uso</a><a href="privacidad.html">Aviso de privacidad</a></nav><p>© 2026 AIrborne Academy</p></div></footer>
+<script>
+/* Correo protegido contra robots: en el código va como «contacto [arroba] airborneacademy.app»
+   y aquí se arma el enlace real para las personas. Sin JavaScript se sigue leyendo completo. */
+document.querySelectorAll('a[data-correo]').forEach(function (a) {
+  var c = a.getAttribute('data-correo').replace(' [arroba] ', '@');
+  a.href = 'mail' + 'to:' + c; a.textContent = c;
+});
+</script>
+</body>
+</html>
