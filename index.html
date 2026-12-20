@@ -323,7 +323,7 @@
 <script>
 /* Acceso anticipado: cuenta regresiva y lista de espera.
    - La cuenta llega a cero el 24 de diciembre a las 00:00 de la Ciudad de México (06:00 UTC).
-   - Después del 24 el texto cambia; desde el 28 (beta abierta) el formulario invita a entrar a la app.
+   - Desde el 24 (estreno para todos) el formulario se cambia por el botón para entrar a la app.
    - El correo va a nuestro servidor; la respuesta es la misma aunque ya estuvieras registrado. */
 (() => {
   const API = 'https://airborne-pagos.netlify.app/api/lista-espera';
@@ -356,7 +356,7 @@
     }
     const falta = Math.max(0, meta - ahora);
     if (!falta) {                          // Del 24 al 27: acceso anticipado en curso
-      sec.querySelector('.anticipado-txt p').innerHTML = 'El acceso anticipado ya empezó. Déjanos tu correo y te enviamos tu invitación; el 28 se abre para todos.';
+      sec.querySelector('.anticipado-txt p').innerHTML = 'Ya estamos en el aire. Déjanos tu correo y te enviamos tu acceso.';
       cuenta.hidden = true;
       textoCinta('<b>Feliz Navidad, aviadores.</b> El acceso anticipado ya empezó.', 'Pide tu invitación&nbsp;→');
       return;
