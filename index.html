@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>AIrborne Academy · La navaja suiza del aviador mexicano</title>
-<meta name="description" content="Clases de aviación en español para Piloto Privado, Piloto Comercial y Oficial de Operaciones, en la app AIrborne Academy. Gratis en la web: METAR y TAF en vivo, plan de vuelo OACI con formato AFAC y conversiones.">
+<meta name="description" content="Clases de aviación en español para Piloto Privado, Piloto Comercial y Oficial de Operaciones, en la app AIrborne Academy. Gratis en la web: METAR y TAF en vivo, NOTAM de México, plan de vuelo OACI con formato AFAC y conversiones.">
 <meta property="og:title" content="AIrborne Academy">
 <meta property="og:description" content="Todo lo que un aviador necesita, en un solo lugar. Cada respuesta, con su fundamento en la norma. OACI · AFAC · FAA.">
 <meta property="og:image" content="https://airborneacademy.app/img/hero.jpg">
@@ -28,13 +28,22 @@
   </a>
   <div class="wrap">
     <a href="/" aria-label="AIrborne Academy, inicio"><img src="img/logo.png" alt="AIrborne Academy"></a>
-    <nav aria-label="Secciones">
-      <a href="#acceso-anticipado">Acceso anticipado</a>
+    <!-- Botón «Menú»: solo se ve en celular (≤ 640 px). Abre y cierra la lista de secciones.
+         aria-expanded le dice al lector de pantalla si la lista está abierta; aria-controls, cuál lista controla.
+         El código que lo hace funcionar está al final de la página, en el bloque «Menú en celular». -->
+    <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="menuSecciones">
+      <span class="menu-ico" aria-hidden="true"><i></i><i></i><i></i></span>Menú
+    </button>
+    <!-- Secciones en el mismo orden en que aparecen al bajar por la página, y todas dentro de la página
+         (antes «Herramientas gratis» sacaba a la app sin avisar). -->
+    <nav aria-label="Secciones" id="menuSecciones">
+      <a href="#acceso-anticipado">La beta</a>
       <a href="#licencias">Licencias</a>
       <a href="#incluye">Qué incluye</a>
-      <a href="#como">Cómo funciona</a>
-      <a href="app/">Herramientas gratis</a>
+      <a href="#gratis">Herramientas gratis</a>
       <a href="#descargar">La app</a>
+      <a href="#planes">Planes</a>
+      <a href="#preguntas">Preguntas</a>
     </nav>
   </div>
 </header>
@@ -130,8 +139,12 @@
         <h2>Una escuela completa en tu celular</h2>
       </div>
       <div class="feat">
-        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><h3>Clases en video</h3><p>Clases en video de aproximadamente 15 minutos por tema, con un resumen de lo esencial.</p></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/></svg><h3>Tutor de IA</h3><p>Responde con la normativa OACI y la de México, y te dice de qué documento sale cada dato.</p></div>
+        <!-- Antes decía «Clases en video de 15 minutos»: la app no tiene clases en video. Se cambia por lo que sí
+             tiene: los apuntes por tema (ícono de libro abierto). -->
+        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H3z"/><path d="M21 5h-6a3 3 0 0 0-3 3v12a2 2 0 0 1 2-2h7z"/></svg><h3>Apuntes por tema</h3><p>La teoría de cada materia, clara y ordenada, con un resumen de lo esencial.</p></div>
+        <!-- Emi todavía no está abierto: la app lo programa para Pro el 3 de febrero de 2027. La etiqueta «Próximamente»
+             evita prometer algo que hoy no existe. -->
+        <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/><path d="M9 10h6M9 14h4"/></svg><h3>Emi, tutor con IA <span class="pronto-tag">Próximamente</span></h3><p>Llega en febrero para Pro. Responde con la normativa OACI y la de México, y te dice de qué documento sale cada dato.</p></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/></svg><h3>Ejercicios y exámenes</h3><p>Preguntas tipo AFAC con pistas cuando te atoras y explicación de cada respuesta.</p></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M12 12l4-4"/></svg><h3>Computadores de vuelo</h3><p>Esperas, viento y deriva, ascenso y descenso, tiempo y combustible, explicados paso a paso.</p></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19V5M4 19h16M8 15l4-4 3 3 5-6"/></svg><h3>Tu avance</h3><p>Sabe qué temas dominas y cuáles te faltan para el examen.</p></div>
@@ -144,11 +157,13 @@
     <div class="wrap">
       <div class="head">
         <span class="eyebrow" style="color:var(--gold-d)">Gratis, sin cuenta</span>
-        <h2>Tres herramientas libres para todos</h2>
-        <p>Úsalas desde cualquier navegador. Funcionan también sin internet una vez abiertas, menos la consulta en vivo de METAR y TAF.</p>
+        <h2>Cuatro herramientas libres para todos</h2>
+        <p>Úsalas desde cualquier navegador. Funcionan también sin internet una vez abiertas, menos las consultas en vivo de METAR, TAF y NOTAM.</p>
       </div>
       <div class="feat gratis">
         <a href="app/#/meteo"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11.2 3.5 3.5 0 0 0 7 18z"/></svg><h3>METAR y TAF en vivo</h3><p>El reporte real de cualquier aeropuerto, explicado grupo por grupo en español y en inglés.</p></a>
+        <!-- NOTAM: gratis en la app desde el 26 de diciembre; se agrega aquí para que la portada diga lo mismo que la app y que tu video del 28. -->
+        <a href="app/#/notam"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/></svg><h3>NOTAM de México</h3><p>Los avisos vigentes de cualquier aeropuerto del país, explicados en español.</p></a>
         <a href="app/#/plan"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 3h9l3 3v15H6z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg><h3>Plan de vuelo OACI</h3><p>Casilla por casilla, con niveles de crucero, rutas SENEAM y el formato oficial de la AFAC listo para imprimir.</p></a>
         <a href="app/#/conv"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 8h13l-3-3M20 16H7l3 3"/></svg><h3>Conversiones</h3><p>Nudos, kilómetros, pies, metros, hPa, inHg, libras, kilos, galones y litros.</p></a>
       </div>
@@ -182,7 +197,7 @@
       <div class="txt">
         <span class="eyebrow">La app</span>
         <h2>Lleva tu escuela en el bolsillo</h2>
-        <p>Clases, simulador de examen, computadores de vuelo, inglés RTARI, NOTAM, plan de vuelo y tu bitácora, en una sola app.</p>
+        <p>Apuntes, simulador de examen, computadores de vuelo, inglés RTARI, NOTAM, plan de vuelo y tu bitácora, en una sola app.</p>
         <p class="pronto">AIrborne Academy Go · Próximamente en Android, 2027.</p>
         <p>Mientras tanto, instala la app web en tu teléfono, tableta o computadora: es la versión completa.</p>
         <a class="btn gold" href="descargar/">Cómo instalar la app web</a>
@@ -197,12 +212,13 @@
   <section id="como">
     <div class="wrap">
       <div class="head">
-        <span class="eyebrow">Cómo funciona</span>
+        <!-- El dorado claro sobre fondo claro casi no se leía (contraste 1.5 a 1): se usa el dorado oscuro, como en las demás secciones claras. -->
+        <span class="eyebrow" style="color:var(--gold-d)">Cómo funciona</span>
         <h2>Empieza gratis, sigue en la app</h2>
       </div>
       <ol class="steps">
         <li><h3>Empieza gratis</h3><p>Usa las herramientas de la web y mira cápsulas y Shorts en <a href="https://www.youtube.com/@AIrborne_Academy" target="_blank" rel="noopener">YouTube</a>, <a href="https://www.tiktok.com/@airborne.academy" target="_blank" rel="noopener">TikTok</a> e <a href="https://www.instagram.com/airborneacademy.app/" target="_blank" rel="noopener">Instagram</a>.</p></li>
-        <li><h3>Descarga la app</h3><p>Con la suscripción tienes el simulador de examen, la frecuencia ATC en inglés, la hoja de carga y todas las herramientas Pro.</p></li>
+        <li><h3>Entra a la app</h3><p>Con AIrborne Pro tienes el simulador de examen, la frecuencia ATC en inglés, la hoja de carga y todas las herramientas Pro.</p></li>
         <li><h3>Llega listo a tu examen</h3><p>Repasa lo que te falta y practica hasta dominar cada materia.</p></li>
       </ol>
 
@@ -222,6 +238,57 @@
           <span class="demo-play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></span>
           <span class="demo-pista" aria-hidden="true">Pasa el cursor</span>
         </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Planes y precios. Las cifras son las mismas que muestra la app (app/cuenta.js, tabla PRECIOS), y el cobro real
+       lo decide siempre el servidor de pagos. El precio fundador cierra el 1 de febrero de 2027 a las 00:00 de la
+       Ciudad de México, igual que en la app. Si un precio cambia en la app, hay que cambiarlo aquí también. -->
+  <section id="planes">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow" style="color:var(--gold-d)">Planes</span>
+        <h2>Empieza gratis. Sube de nivel cuando lo necesites</h2>
+        <p>La beta es gratis y con todo incluido hasta el 31 de enero. Precios en MXN con IVA incluido.</p>
+      </div>
+      <div class="planes">
+        <article class="plan">
+          <h3>Gratis</h3>
+          <p class="precio"><b>$0</b></p>
+          <p>METAR y TAF en vivo, NOTAM de México, plan de vuelo OACI con formato AFAC y conversiones. Sin cuenta.</p>
+          <a class="btn line-oscuro" href="app/">Usar gratis</a>
+        </article>
+        <article class="plan destacado">
+          <span class="sello-plan">Hasta el 31 de enero</span>
+          <h3>Pro Fundador</h3>
+          <p class="precio"><b>$129</b> al mes <span>o $1,190 al año</span></p>
+          <p>El precio para quien se suscribe antes del 1 de febrero de 2027: apuntes, simulador de examen, inglés aeronáutico, frecuencia ATC y las herramientas Pro.</p>
+          <a class="btn gold" href="app/#/cuenta">Quiero el precio fundador</a>
+        </article>
+        <article class="plan futuro">
+          <h3>Desde el 1 de febrero</h3>
+          <p class="precio"><b>Academy Pro</b> $249 al mes <span>o $2,390 al año</span></p>
+          <p class="precio"><b>Aviador Pro</b> $499 al mes <span>o $4,790 al año</span></p>
+          <p>Aviador Pro suma la Suite IFR y la guía RTARI, para piloto comercial y profesionales.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Preguntas frecuentes con <details>: se abren y cierran sin código, funcionan con teclado y lector de pantalla. -->
+  <section id="preguntas" style="padding-top:0">
+    <div class="wrap">
+      <div class="head">
+        <span class="eyebrow" style="color:var(--gold-d)">Preguntas frecuentes</span>
+        <h2>Lo que más nos preguntan</h2>
+      </div>
+      <div class="faq">
+        <details><summary>¿Qué puedo usar gratis?</summary><p>METAR y TAF en vivo, NOTAM de México, el plan de vuelo OACI con formato AFAC y las conversiones, sin crear cuenta. Durante la beta, hasta el 31 de enero, todo lo demás también es gratis.</p></details>
+        <details><summary>¿En qué dispositivos funciona?</summary><p>En cualquier navegador de celular, tableta o computadora. Puedes instalarla como app web desde <a href="descargar/">esta guía</a>. La app para Android, AIrborne Academy Go, llega en 2027.</p></details>
+        <details><summary>¿Cuánto cuesta después de la beta?</summary><p>Si te suscribes antes del 1 de febrero de 2027, el precio fundador es de $129 al mes o $1,190 al año. Desde esa fecha, Academy Pro cuesta $249 al mes y Aviador Pro $499 al mes. Puedes cancelar cuando quieras desde Mi cuenta.</p></details>
+        <details><summary>¿Sustituye a mi escuela de aviación?</summary><p>No. Es material de estudio y práctica que complementa tu formación. No sustituye la instrucción de un centro de capacitación autorizado, la normativa vigente ni el manual de vuelo de tu aeronave.</p></details>
+        <details><summary>¿Qué hacen con mis datos?</summary><p>Tu correo se usa para tu cuenta, para responderte y para los avisos que aceptaste. Las visitas se miden de forma anónima, sin ligarlas a tu nombre ni a tu correo. Los detalles están en el <a href="privacidad.html">aviso de privacidad</a>.</p></details>
       </div>
     </div>
   </section>
@@ -264,9 +331,37 @@
       <a class="red" href="https://www.instagram.com/airborneacademy.app/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 6l1.5-2h5L16 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Instagram</a>
     </div>
     <p>Material de estudio. No sustituye la instrucción de un centro de capacitación autorizado, la normativa vigente ni el manual de vuelo de tu aeronave.</p>
-    <p>© 2026 AIrborne Academy</p>
+    <!-- © se puede usar desde hoy; ™ solo después de presentar la solicitud ante el IMPI, y ® solo con el título
+         (doc «Protección de marca y presea», 13 dic). Por eso aquí va solo ©. -->
+    <p>© 2026 AIrborne Academy. Todos los derechos reservados. AIrborne Academy es una plataforma de estudio independiente.</p>
   </div>
 </footer>
+
+<script>
+/* Menú en celular.
+   - En pantallas de 640 px o menos, las secciones se esconden y aparece el botón «Menú» (ver estilos.css › «Menú en celular»).
+   - Al tocar el botón se abre o se cierra la lista; la clase «abierto» en <header> es la que la muestra.
+   - Se cierra sola al elegir una sección, al tocar fuera de la barra o con la tecla Esc, y regresa el foco al botón
+     para que quien navega con teclado o lector de pantalla no se pierda.
+   - En computadora el botón no se ve y la lista siempre está visible, así que este código no estorba. */
+(function () {
+  var barra = document.querySelector('.top'), boton = document.getElementById('menuBtn'), lista = document.getElementById('menuSecciones');
+  if (!barra || !boton || !lista) return;
+  function poner(abrir) {
+    barra.classList.toggle('abierto', abrir);
+    boton.setAttribute('aria-expanded', abrir ? 'true' : 'false');
+  }
+  boton.addEventListener('click', function () { poner(boton.getAttribute('aria-expanded') !== 'true'); });
+  // Elegir una sección: se cierra el menú y el navegador baja a esa sección
+  lista.addEventListener('click', function (e) { if (e.target.closest('a')) poner(false); });
+  // Tocar fuera de la barra lo cierra
+  document.addEventListener('click', function (e) { if (!barra.contains(e.target)) poner(false); });
+  // Esc lo cierra y devuelve el foco al botón
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && boton.getAttribute('aria-expanded') === 'true') { poner(false); boton.focus(); }
+  });
+})();
+</script>
 
 <!-- Ventana del video completo (se abre desde la demostración) -->
 <dialog class="demo-ventana" id="demoVentana" aria-label="Video de demostración de AIrborne Academy">
